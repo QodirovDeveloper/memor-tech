@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   const stored = await storeInquiry(inquiry, lang).then(
     () => true,
     (e) => {
-      console.error("contact: not stored", (e as NodeJS.ErrnoException).code);
+      console.error("contact: not stored", (e as NodeJS.ErrnoException)?.code ?? e);
       return false;
     },
   );
