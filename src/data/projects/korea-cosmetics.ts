@@ -1,0 +1,130 @@
+import { defineProject } from "./types";
+
+export const koreaCosmetics = defineProject({
+  slug: "korea-cosmetics",
+  name: "Korea Cosmetics",
+  reel: true,
+  fact: true,
+  filters: ["mobile", "saas"],
+  platforms: ["Telegram", "CRM"],
+  tech: ["React", "TypeScript", "FastAPI", "aiogram"],
+  year: "2026",
+  status: "delivered",
+  industry: "retail",
+  links: { live: "https://t.me/KoreaCosmeticsTermizBot", code: "https://github.com/QodirovDeveloper/cosmetics" },
+  ground: "stone",
+  pictures: [
+    { file: "phone-product", device: "phone", cover: true },
+    { file: "dashboard", device: "desktop", cover: true, page: true },
+    { file: "phone-home", device: "phone", cover: true, page: true },
+    { file: "phone-catalog", device: "phone", page: true },
+    { file: "orders", device: "desktop", page: true },
+    { file: "order", device: "desktop", page: true },
+  ],
+  stack: [
+    { layer: "interface", items: ["React", "TypeScript", "Tailwind CSS", "TanStack Query"] },
+    { layer: "mobile", items: ["Telegram Mini Apps", "Telegram Bot API"] },
+    { layer: "backend", items: ["Python", "FastAPI", "aiogram", "PostgreSQL", "Redis"] },
+    { layer: "media", items: ["Leaflet", "OpenStreetMap", "HLS"] },
+    { layer: "quality", items: ["Vitest"] },
+    { layer: "delivery", items: ["Vite", "Docker", "Nginx"] },
+  ],
+  text: {
+    uz: {
+      category: "Telegram doʻkon va admin panel",
+      summary: "Kosmetika doʻkoni Telegram ichida ochiladi, oʻrnatish shart emas.",
+      client: "Korea Cosmetics, Termiz",
+      problem: {
+        title: "Yana bitta ilovani hech kim oʻrnatmaydi.",
+        points: ["Xaridorlar allaqachon Telegramda", "Internet mobil va koʻpincha sekin", "Xodimlar dasturchisiz ishlashi kerak"],
+      },
+      solution: {
+        title: "Oldida doʻkon, ortida boshqaruv.",
+        steps: [
+          { title: "Telegramdan chiqmay xarid", text: "Katalog, savat va xaritada manzil." },
+          { title: "Qayta kelganda xabar", text: "Mahsulot paydo boʻlsa, bot oʻzi yozadi." },
+          { title: "Buyurtma bosqichlari aniq", text: "Yangi, tasdiqlangan, yoʻlda, yetkazilgan." },
+          { title: "Excel xatosiz yuklanadi", text: "Xatolar saqlashdan oldin koʻrinadi." },
+        ],
+      },
+      did: ["Telegram Mini App", "Rollarga ajratilgan admin panel", "API, bot va baza", "Excel import va eksport"],
+      screens: {
+        "phone-product": "Mahsulot sahifasi",
+        "phone-home": "Doʻkonning bosh sahifasi",
+        dashboard: "Admin panel (demo maʼlumot)",
+        "phone-catalog": "Katalog",
+        orders: "Buyurtmalar roʻyxati",
+        order: "Bitta buyurtma",
+      },
+      results: [
+        { value: "143 KB", text: "JavaScript doʻkonni ochishga yetadi" },
+        { value: "2", text: "ilova bitta umumiy asosda" },
+        { value: "20", text: "avtomatik test narx va havolalarni tekshiradi" },
+      ],
+    },
+    ru: {
+      category: "Магазин в Telegram и админ-панель",
+      summary: "Магазин косметики открывается прямо в Telegram, без установки.",
+      client: "Korea Cosmetics, Термез",
+      problem: {
+        title: "Ещё одно приложение никто не установит.",
+        points: ["Покупатели уже в Telegram", "Интернет мобильный и часто медленный", "Сотрудники должны справляться без разработчика"],
+      },
+      solution: {
+        title: "Впереди магазин, за ним управление.",
+        steps: [
+          { title: "Покупка внутри Telegram", text: "Каталог, корзина и адрес на карте." },
+          { title: "Сообщение о поступлении", text: "Товар появился, и бот сам напишет." },
+          { title: "Понятные этапы заказа", text: "Новый, подтверждён, в пути, доставлен." },
+          { title: "Excel без ошибок", text: "Проблемы видны до сохранения." },
+        ],
+      },
+      did: ["Telegram Mini App", "Админ-панель с ролями", "API, бот и база", "Импорт и экспорт Excel"],
+      screens: {
+        "phone-product": "Страница товара",
+        "phone-home": "Главная страница магазина",
+        dashboard: "Админ-панель (демо-данные)",
+        "phone-catalog": "Каталог",
+        orders: "Список заказов",
+        order: "Один заказ",
+      },
+      results: [
+        { value: "143 КБ", text: "JavaScript хватает, чтобы открыть магазин" },
+        { value: "2", text: "приложения на общем ядре" },
+        { value: "20", text: "автотестов проверяют цены и ссылки" },
+      ],
+    },
+    en: {
+      category: "Telegram shop and admin panel",
+      summary: "A cosmetics shop that opens inside Telegram, nothing to install.",
+      client: "Korea Cosmetics, Termiz",
+      problem: {
+        title: "Nobody installs one more app.",
+        points: ["Customers are already in Telegram", "Mobile data is often slow", "Staff must manage without a developer"],
+      },
+      solution: {
+        title: "A shop in front, an office behind it.",
+        steps: [
+          { title: "Shopping inside Telegram", text: "Catalogue, basket and a pin on the map." },
+          { title: "Back in stock", text: "The bot writes when a product returns." },
+          { title: "Clear order steps", text: "New, confirmed, on the way, delivered." },
+          { title: "Excel without mistakes", text: "Problems show up before anything is saved." },
+        ],
+      },
+      did: ["Telegram Mini App", "Admin panel with roles", "API, bot and database", "Excel import and export"],
+      screens: {
+        "phone-product": "Product page",
+        "phone-home": "Shop front",
+        dashboard: "Admin panel (demo data)",
+        "phone-catalog": "Catalogue",
+        orders: "List of orders",
+        order: "A single order",
+      },
+      results: [
+        { value: "143 KB", text: "of JavaScript opens the shop" },
+        { value: "2", text: "apps on one shared core" },
+        { value: "20", text: "automated tests guard prices and links" },
+      ],
+    },
+  },
+});

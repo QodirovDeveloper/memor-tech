@@ -1,0 +1,548 @@
+/* The design system: tokens, type, grounds, the section cut and what is built from it. The site
+   (app/[lang]/site.css) and the admin panel (app/admin/admin.css) both start from it. */
+
+/* ---------- Tokens ----------
+   light-dark() holds the light and the dark theme side by side. The theme follows the device until the
+   visitor chooses one in the header. */
+
+@theme {
+  --color-*: initial;
+
+  /* The three colours of the logo */
+  --color-black: #0a0d0b;
+  --color-white: #ffffff;
+  --color-green: #0cb027; /* the one accent */
+  --color-green-bright: #3acd52; /* a green button under the pointer */
+
+  /* Sections on paper */
+  --color-paper: light-dark(#eff1ee, #0a0d0b);
+  --color-sheet: light-dark(#fafbf9, #111512);
+  --color-ink: light-dark(#0a0d0b, #f2f5f1);
+  --color-slate: light-dark(#535b55, #a3ada5); /* quiet text */
+  --color-rule: light-dark(#cdd3cd, #2a322c); /* hairline */
+  --color-leaf: light-dark(#077a1c, #0cb027); /* the accent as text */
+
+  /* Dark sections. In the dark theme they are a little lighter than the page, so they still stand out. */
+  --color-night: light-dark(#0a0d0b, #171c18);
+  --color-mist: #a5aea7;
+  --color-seam: light-dark(#2a312c, #343c36);
+  --color-edge: #667068; /* outline of a form field */
+
+  --font-sans: var(--font-latin), var(--font-cyrillic), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+/* One family. Size and weight make the difference, and large type is set tight. */
+@utility type-hero {
+  font-size: clamp(3.3rem, min(var(--hero, 13.2vw), 24svh), 16rem);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-weight: 680;
+}
+@utility type-display {
+  font-size: clamp(2.5rem, 6.2vw, 6.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  font-weight: 640;
+  text-wrap: balance;
+}
+@utility type-headline {
+  font-size: clamp(1.75rem, 3.2vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-weight: 620;
+  text-wrap: balance;
+}
+@utility type-title {
+  font-size: clamp(1.3125rem, 1.65vw, 1.6875rem);
+  line-height: 1.2;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+@utility type-lead {
+  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  line-height: 1.38;
+  letter-spacing: -0.018em;
+  font-weight: 440;
+  text-wrap: pretty;
+}
+@utility type-note {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+}
+/* The numbers of the results */
+@utility type-number {
+  font-size: clamp(3.5rem, 9vw, 9.5rem);
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  font-weight: 660;
+  font-variant-numeric: lining-nums;
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: 1760px;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4.2vw, 4.5rem);
+}
+/* Distance between sections */
+@utility section-y {
+  padding-block: clamp(4.5rem, 9.5vw, 10rem);
+}
+
+/* ---------- Base ---------- */
+
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Russian words are longer. */
+  html:lang(ru) {
+    --hero: 11.6vw;
+  }
+  body {
+    min-height: 100svh;
+    overflow-x: clip;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-green);
+    color: var(--color-black);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+  }
+  /* A section that received the focus from a link */
+  [tabindex="-1"]:focus {
+    outline: none;
+  }
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  button,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+/* ---------- Grounds ----------
+   Every section stands on paper, on a dark ground or on green, and says so in data-ground. The ground
+   decides how the logo, the focus ring and the plain buttons on it look. The header takes over the ground
+   of the section it passes. */
+
+:root,
+[data-ground="paper"] {
+  /* The logo has a version for light and one for dark. */
+  --mark-m: light-dark(var(--color-black), var(--color-green));
+  --mark-t: light-dark(var(--color-green), var(--color-white));
+  --focus: var(--color-leaf);
+  --fill: var(--color-ink);
+  --on-fill: var(--color-paper);
+  --fill-hover: var(--color-green);
+}
+[data-ground="night"] {
+  --mark-m: var(--color-green);
+  --mark-t: var(--color-white);
+  --focus: var(--color-white);
+  --fill: var(--color-white);
+  --on-fill: var(--color-black);
+  --fill-hover: var(--color-green);
+}
+[data-ground="green"] {
+  --mark-m: var(--color-black);
+  --mark-t: var(--color-white);
+  --focus: var(--color-black);
+  --fill: var(--color-black);
+  --on-fill: var(--color-white);
+  --fill-hover: var(--color-white);
+}
+
+/* ---------- The ground of drawings: green with a grid, like a cutting mat ---------- */
+
+.draft {
+  --cell: clamp(28px, 2.6vw, 44px);
+  background-color: var(--color-green);
+  background-image:
+    linear-gradient(rgb(10 13 11 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(10 13 11 / 0.1) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  background-position: -1px -1px;
+}
+
+/* ---------- The section cut ----------
+   Two layers with the same screens in the same places: the built product and its drawing. The product
+   is visible to the left of the line, the drawing to the right. --cut is the line: 0 is all drawing,
+   1 is all product. Only transforms move, so the browser never repaints the pictures. */
+
+@property --cut {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.cut {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.cut-drawing,
+.cut-window,
+.cut-built,
+.cut-line {
+  position: absolute;
+  inset: 0;
+}
+.cut-window {
+  bottom: -1px;
+  overflow: hidden;
+  transform: translate3d(calc((var(--cut) - 1) * 100%), 0, 0);
+}
+.cut-built {
+  transform: translate3d(calc((1 - var(--cut)) * 100%), 0, 0);
+}
+/* The two transforms cancel out except for a fraction of a pixel, where the drawing would show. */
+.cut-built::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -2px;
+  width: 3px;
+  background: inherit;
+}
+/* At both ends the line rests just outside the picture. */
+.cut-line {
+  pointer-events: none;
+  transform: translate3d(calc(var(--cut) * 100% + (var(--cut) - 0.5) * 4px), 0, 0);
+}
+.cut-line::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: -1px;
+  width: 2px;
+  background: var(--color-white);
+}
+
+/* ---------- Screens inside a cut ---------- */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  /* Screens that overlap stay inside their own layer. */
+  isolation: isolate;
+}
+.screen {
+  position: absolute;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  /* In parts of the width and the height, so the corners stay round at any size */
+  border-radius: 1% / 1.6%;
+  background: var(--color-white);
+}
+.screen[data-device="phone"] {
+  aspect-ratio: 1170 / 2532;
+  border-radius: 11.5% / 5.314%;
+}
+.screen img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cut-built .screen {
+  box-shadow:
+    0 0 0 1px light-dark(rgb(10 13 11 / 0.1), rgb(255 255 255 / 0.14)),
+    0 30px 60px -20px rgb(10 13 11 / 0.4);
+}
+.cut-drawing .screen {
+  background: var(--color-green);
+  box-shadow: inset 0 0 0 1px rgb(10 13 11 / 0.6);
+}
+/* The frame line has to stay above the picture. */
+.cut-drawing .screen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgb(10 13 11 / 0.6);
+}
+
+.ground-night {
+  background: var(--color-night);
+}
+.ground-stone {
+  background: light-dark(#d5dbd5, #212722);
+}
+.ground-fog {
+  background: light-dark(#c3cbc4, #1b211c);
+}
+.ground-green {
+  background: var(--color-green);
+}
+
+/* ---------- Project covers ---------- */
+
+.cover {
+  --cut: 1;
+  container-type: size;
+}
+.cover .cut-window,
+.cover .cut-built,
+.cover .cut-line {
+  transition: transform 0.55s var(--ease-out);
+}
+/* While the pointer is moving inside, the line keeps close to it. */
+.cover[data-follow] .cut-window,
+.cover[data-follow] .cut-built,
+.cover[data-follow] .cut-line {
+  transition-duration: 0.18s;
+  transition-timing-function: linear;
+}
+.cover .scene {
+  transition: scale 0.9s var(--ease-out);
+}
+.group:hover .cover .scene,
+a:focus-visible .cover .scene {
+  scale: 1.025;
+}
+
+/* Tall or square covers: the screens run off the edge, as if the drawing continued. */
+.cover .screen[data-device="desktop"] {
+  height: 62cqh;
+  left: 9cqw;
+  top: 12cqh;
+}
+.cover .screen[data-device="phone"] {
+  height: 82cqh;
+  right: 9cqw;
+  top: 26cqh;
+}
+.cover .scene[data-kind="phones"] .screen,
+.cover .scene[data-kind="trio"] .screen[data-device="phone"] {
+  height: 90cqh;
+  left: 8cqw;
+  right: auto;
+  top: 11cqh;
+}
+.cover .scene[data-kind="phones"] .screen:nth-child(2),
+.cover .scene[data-kind="trio"] .screen:nth-child(2) {
+  left: auto;
+  right: 6cqw;
+  top: 24cqh;
+}
+.cover .scene[data-kind="trio"] .screen[data-device="desktop"] {
+  display: none;
+}
+
+/* Wide covers: everything fits, with room around it. */
+@container (min-aspect-ratio: 8 / 5) {
+  .cover .screen[data-device="desktop"] {
+    height: auto;
+    width: 61cqw;
+    left: 8cqw;
+    top: 13cqh;
+  }
+  .cover .screen[data-device="phone"] {
+    height: 94cqh;
+    right: 7.5cqw;
+    top: 18cqh;
+  }
+  /* Two phones stand together in the middle. */
+  .cover .scene[data-kind="phones"] .screen {
+    height: 94cqh;
+    left: 27cqw;
+    top: 13cqh;
+  }
+  .cover .scene[data-kind="phones"] .screen:nth-child(2) {
+    right: 27cqw;
+    top: 23cqh;
+  }
+  /* Two phones and a desktop: the phones stand in front. */
+  .cover .scene[data-kind="trio"] .screen[data-device="desktop"] {
+    display: block;
+    width: 52cqw;
+    left: 6cqw;
+    top: 13cqh;
+  }
+  .cover .scene[data-kind="trio"] .screen[data-device="phone"] {
+    z-index: 1;
+    height: 86cqh;
+    left: auto;
+    right: 26cqw;
+    top: 30cqh;
+  }
+  .cover .scene[data-kind="trio"] .screen:nth-child(2) {
+    right: 5cqw;
+    top: 20cqh;
+  }
+}
+
+/* ---------- Links and buttons ---------- */
+
+.arrow {
+  transition: translate 0.4s var(--ease-out);
+}
+a:hover > .arrow,
+button:hover > .arrow,
+.group:hover .arrow {
+  translate: 0.25em 0;
+}
+a:hover > .arrow-down,
+.group:hover .arrow-down {
+  translate: 0 0.2em;
+}
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  transition: text-decoration-color 0.25s;
+}
+.link:hover,
+.group:hover .link {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- Portraits: one tone for every photo ---------- */
+
+.portrait {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+}
+.portrait:not(.draft) {
+  background: light-dark(#cdd4cd, #bcc4bd);
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.06);
+  transition:
+    filter 0.6s var(--ease-out),
+    scale 0.9s var(--ease-out);
+}
+.member:hover .portrait img,
+.member:focus-within .portrait img {
+  filter: grayscale(0) contrast(1);
+  scale: 1.03;
+}
+
+/* ---------- Form ---------- */
+
+.field {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-edge);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-white);
+  font-size: 1.125rem;
+  line-height: 1.45;
+  transition: border-color 0.25s;
+}
+.field::placeholder {
+  color: #828c84;
+}
+.field:hover {
+  border-color: var(--color-mist);
+}
+.field:focus {
+  outline: none;
+  border-color: var(--color-white);
+  box-shadow: 0 1px 0 0 var(--color-white);
+}
+.field[aria-invalid="true"] {
+  border-color: #ff8f7a;
+}
+textarea.field {
+  field-sizing: content;
+  min-height: 7.5rem;
+  resize: vertical;
+}
+.choice span {
+  border: 1px solid var(--color-edge);
+}
+.choice:hover span {
+  border-color: var(--color-white);
+}
+.choice input:checked + span {
+  background: var(--color-white);
+  border-color: var(--color-white);
+  color: var(--color-black);
+}
+.choice input:focus-visible + span {
+  outline: 2px solid var(--color-white);
+  outline-offset: 3px;
+}
+
+/* ---------- Motion ---------- */
+
+/* Changing the theme: the new colours follow a line across the page, the way the section line does. */
+[data-wipe] .site-header {
+  transition: none;
+}
+[data-wipe]::view-transition-old(*),
+[data-wipe]::view-transition-new(*) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+[data-wipe]::view-transition-new(root),
+[data-wipe]::view-transition-new(site-header) {
+  animation: wipe 0.65s var(--ease-in-out);
+}
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

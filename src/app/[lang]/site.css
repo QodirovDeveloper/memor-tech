@@ -1,0 +1,378 @@
+/* The site. The admin panel has its own styles, so visitors never load them. */
+@import "tailwindcss" source(none);
+@source ".";
+@source "../../components";
+@source "../../sections";
+@source "../admin/(preview)";
+@source not "../../components/admin";
+@import "../../styles/system.css";
+
+/* ---------- Stage: the wide showreel under the headline, and the opening of a case study ---------- */
+
+.stage {
+  --cut: 0.56;
+  height: clamp(30rem, 52vw, 63rem);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.stage .cut-built {
+  background: var(--color-night);
+}
+/* On very wide displays the screens stop growing and stay in the middle. */
+.stage .scene {
+  max-width: 120rem;
+  margin-inline: auto;
+}
+.stage .screen[data-device="desktop"] {
+  top: clamp(2.5rem, 4.4vw, 5rem);
+  left: 7.5%;
+  width: 66%;
+}
+.stage .screen[data-device="phone"] {
+  top: clamp(4.5rem, 8vw, 9rem);
+  right: 8.5%;
+  width: 17.6%;
+}
+.stage .scene[data-kind="phones"] .screen {
+  width: 19%;
+  top: 9%;
+}
+.stage .scene[data-kind="phones"] .screen:nth-child(1) {
+  left: 24%;
+  right: auto;
+}
+.stage .scene[data-kind="phones"] .screen:nth-child(2) {
+  left: 54%;
+  right: auto;
+  top: 17%;
+}
+@media (max-width: 767px) {
+  .stage {
+    height: 32rem;
+  }
+  .stage .screen[data-device="desktop"] {
+    top: 2.5rem;
+    left: 34%;
+    width: 168%;
+  }
+  .stage .screen[data-device="phone"] {
+    top: 4.75rem;
+    left: 6%;
+    right: auto;
+    width: 50%;
+  }
+  .stage .scene[data-kind="phones"] .screen {
+    width: 46%;
+    top: 2.5rem;
+  }
+  .stage .scene[data-kind="phones"] .screen:nth-child(1) {
+    left: 5%;
+  }
+  .stage .scene[data-kind="phones"] .screen:nth-child(2) {
+    left: 56%;
+    top: 5rem;
+  }
+}
+
+/* The section mark: the circle with two arrows that ends a section line on an architect's drawing. */
+.section-mark {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-left: -1.75rem;
+  border-radius: 999px;
+  background: var(--color-white);
+  color: var(--color-black);
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+  transition: scale 0.3s var(--ease-out);
+}
+.stage[data-dragging] .section-mark {
+  scale: 0.9;
+}
+/* What lies on each side of the line, written at its top end. */
+.cut-side {
+  position: absolute;
+  top: 0.75rem;
+  font-weight: 560;
+}
+.cut-side[data-side="built"] {
+  right: calc(100% + 0.8rem);
+  color: var(--color-white);
+}
+.cut-side[data-side="drawn"] {
+  left: 0.8rem;
+  color: var(--color-black);
+}
+@media (min-width: 768px) {
+  .cut-side {
+    top: 1.25rem;
+  }
+}
+.stage input[type="range"]:focus-visible ~ .cut-line .section-mark {
+  outline: 3px solid var(--color-white);
+  outline-offset: 5px;
+}
+
+/* ---------- Header: takes the ground of the section under it ---------- */
+
+.site-header {
+  --bar: var(--color-paper);
+  --on-bar: var(--color-ink);
+  --bar-line: transparent;
+  background: var(--bar);
+  color: var(--on-bar);
+  border-bottom: 1px solid var(--bar-line);
+  transition:
+    background-color 0.35s,
+    color 0.35s,
+    border-color 0.35s;
+}
+.site-header[data-ground="paper"][data-scrolled] {
+  --bar-line: var(--color-rule);
+}
+.site-header[data-ground="night"] {
+  --bar: var(--color-night);
+  --on-bar: var(--color-white);
+  --bar-line: var(--color-seam);
+}
+.site-header[data-ground="green"] {
+  --bar: var(--color-green);
+  --on-bar: var(--color-black);
+  --bar-line: rgb(10 13 11 / 0.22);
+}
+.nav-link {
+  position: relative;
+  padding-block: 0.5rem;
+}
+.nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0.3rem;
+  height: 2px;
+  background: currentColor;
+  scale: 0 1;
+  transform-origin: left;
+  transition: scale 0.35s var(--ease-out);
+}
+.nav-link:hover::after,
+.nav-link[aria-current="true"]::after {
+  scale: 1 1;
+}
+
+/* The list of languages opens under its button. */
+.languages-button {
+  anchor-name: --languages;
+}
+.languages {
+  position-anchor: --languages;
+  position: fixed;
+  inset: auto;
+  top: anchor(bottom);
+  right: anchor(right);
+  min-width: 11rem;
+  margin: 0.375rem 0 0;
+  padding: 0.375rem;
+  border: 1px solid var(--color-rule);
+  border-radius: 6px;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  box-shadow: 0 24px 48px -20px rgb(10 13 11 / 0.35);
+}
+@supports not (top: anchor(bottom)) {
+  .languages {
+    top: 4rem;
+    right: 1.25rem;
+  }
+}
+
+/* Full-screen menu on phones */
+.menu {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  background: var(--color-green);
+  color: var(--color-black);
+  translate: 0 -2%;
+  opacity: 0;
+  transition:
+    translate 0.4s var(--ease-out),
+    opacity 0.25s,
+    overlay 0.4s allow-discrete,
+    display 0.4s allow-discrete;
+}
+.menu[open] {
+  translate: 0 0;
+  opacity: 1;
+}
+@starting-style {
+  .menu[open] {
+    translate: 0 -2%;
+    opacity: 0;
+  }
+}
+.menu::backdrop {
+  background: transparent;
+}
+html:has(.menu[open]) {
+  overflow: hidden;
+}
+
+/* ---------- Services ---------- */
+
+.service summary {
+  list-style: none;
+}
+.service summary::-webkit-details-marker {
+  display: none;
+}
+.service .plus {
+  transition: rotate 0.45s var(--ease-out);
+}
+.service[open] .plus {
+  rotate: 45deg;
+}
+@supports (interpolate-size: allow-keywords) {
+  .service {
+    interpolate-size: allow-keywords;
+  }
+  .service::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.55s var(--ease-out),
+      content-visibility 0.55s allow-discrete;
+  }
+  .service[open]::details-content {
+    height: auto;
+  }
+  [data-instant] > .service::details-content {
+    transition: none;
+  }
+}
+
+/* ---------- Process: one screen in four strips, from an empty grid to the finished product ---------- */
+
+.process-drawing {
+  position: relative;
+  overflow: hidden;
+  height: clamp(17rem, 33vw, 31rem);
+}
+.strip {
+  position: absolute;
+  inset: 0;
+}
+.strip img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 190%;
+  max-width: none;
+  height: auto;
+}
+.strip.half {
+  clip-path: inset(0 0 48% 0);
+}
+@media (min-width: 80rem) {
+  .strip img {
+    width: 400%;
+    transform: translateX(calc(var(--strip) * -25%));
+  }
+}
+
+/* ---------- Footer ---------- */
+
+/* The footer continues the contact section, so there a rule separates them. */
+main:has(> #contact) + footer .foot {
+  border-top: 1px solid var(--color-seam);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Content rises as it enters. Tied to the scroll position, so nothing waits for a script. */
+  @supports (animation-timeline: view()) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 16rem;
+    }
+
+    /* On touch screens there is no hover, so scrolling draws the line across the cover. */
+    @media (hover: none) {
+      .cover[data-build] .cut-window {
+        animation: build-window linear both;
+      }
+      .cover[data-build] .cut-built {
+        animation: build-built linear both;
+      }
+      .cover[data-build] .cut-line {
+        animation: build-line linear both;
+      }
+      .cover[data-build] {
+        view-timeline: --cover block;
+      }
+      .cover[data-build] :is(.cut-window, .cut-built, .cut-line) {
+        animation-timeline: --cover;
+        animation-range: entry 35% contain 35%;
+      }
+    }
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 2rem;
+  }
+}
+@keyframes build-window {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes build-built {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes build-line {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* Page to page: a project's picture grows into the opening of its case study. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.morph) {
+  animation-duration: 0.55s;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-group(.shuffle) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 10;
+}
