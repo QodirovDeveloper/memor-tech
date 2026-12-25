@@ -74,7 +74,20 @@ Soʻrovlar panelda bot boʻlmasa ham saqlanadi. Telegramda xabar olish uchun:
 2. Loyihaning **Storage** boʻlimida **Blob** ombor oching: **Private**, hudud `fra1`, muhit faqat **Production**. Usiz sayt ochiladi, lekin panel hech narsa saqlamaydi.
 3. **Deployments** boʻlimida oxirgi versiyaga **Redeploy** bosing.
 
-Manzil alohida yozilmaydi: sayt Vercelʼdagi asosiy domenini oʻzi biladi. Keyin `git push` qilingan har bir oʻzgarish saytga oʻzi chiqadi, paneldagi maʼlumotlarga tegmaydi.
+### Domen
+
+memortech.uz loyihaning **Settings → Domains** boʻlimiga qoʻshilgan, `www` unga yoʻnaltiriladi. DNS yozuvlari domen olingan joyda (Ahost):
+
+| Turi | Nomi | Qiymati |
+| --- | --- | --- |
+| A | memortech.uz | `216.198.79.1` |
+| CNAME | www | `67a4de3ae5f70b46.vercel-dns-017.com` |
+
+Nameserverʼlarni Vercelʼga oʻtkazmang: shu domendagi boshqa loyihalarning `api.…` manzillari ham Ahostʼdagi yozuvlarda turadi.
+
+Qisqa havolalar (`memortech.uz/h` kabi) loyihaning **CDN → Routing Rules** boʻlimida, kodsiz qoʻshiladi va oʻzgartiriladi. Ahostʼdagi “Domenni yoʻnaltirish” endi ishlamaydi.
+
+Kodda manzil yozilmaydi: sayt Vercelʼdagi asosiy domenini oʻzi biladi, domen almashsa, bir marta **Redeploy** qilinadi. Keyin `git push` qilingan har bir oʻzgarish saytga oʻzi chiqadi, paneldagi maʼlumotlarga tegmaydi.
 
 Vercelʼning bepul (Hobby) tarifi notijorat loyihalar uchun. Kompaniya sayti uchun Pro tarif yoki oʻz serveringiz kerak boʻladi.
 
