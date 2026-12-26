@@ -5,23 +5,32 @@ import type { Card, ItemOf } from "@/design/types";
 import { Go } from "./Go";
 import { textAt, type Look } from "./look";
 
-const block = (i: ItemOf<"cards"> | ItemOf<"facts"> | ItemOf<"words">) => ({ className: "cards", "data-look": i.look, "data-cols": i.columns, style: { "--cols": i.columns } as CSSProperties });
+/** `lines`: the rows of a list whose cards open */
+const block = (i: ItemOf<"cards"> | ItemOf<"facts"> | ItemOf<"words">, lines?: number) => ({ className: "cards", "data-look": i.look, "data-cols": i.columns, "data-opens": lines && true, style: { "--cols": i.columns, "--lines": lines } as CSSProperties });
 
 /** Titles with a line of text. A card with more to say opens. */
 export function CardsView({ item: i, look }: { item: ItemOf<"cards">; look: Look }) {
   const List = i.numbers ? "ol" : "ul";
+  const projectOf = (c: Card) => look.data.projects.find((p) => p.slug === c.project);
+  const opens = i.cards.some((c) => c.more?.length || projectOf(c));
   return (
-    <List {...block(i)}>
+    <List {...block(i, opens ? Math.ceil(i.cards.length / i.columns) : undefined)}>
       {i.cards.map((c, n) => {
-        const project = look.data.projects.find((p) => p.slug === c.project);
+        const project = projectOf(c);
         const head = <Head card={c} path={`cards.${n}`} number={i.numbers ? n + 1 : undefined} look={look} />;
         const part = look.edit ? c.id : undefined;
-        if (!c.more?.length && !project)
-          return (
-            <li key={c.id} id={c.id} className="card" data-part={part}>
+        if (!c.more?.length && !project) {
+          const card = { id: c.id, className: "card", "data-part": part };
+          return opens ? (
+            <li key={c.id} className="card-cell">
+              <div {...card}>{head}</div>
+            </li>
+          ) : (
+            <li key={c.id} {...card}>
               {head}
             </li>
           );
+        }
         return (
           <li key={c.id} className="card-cell">
             {/* In the constructor everything that can be written is on view. */}

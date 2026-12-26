@@ -576,9 +576,11 @@ button.badge:hover {
 /* ---------- Cards ---------- */
 
 .cards {
+  --between: clamp(0.75rem, 1.4vw, 1.25rem);
+  --inside: clamp(1.25rem, 2.1vw, 2.125rem);
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  gap: var(--between);
   height: 100%;
 }
 @media (min-width: 640px) and (max-width: 1099px) {
@@ -592,20 +594,15 @@ button.badge:hover {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* A card that opens stands in a cell of its list and fills it. */
-.card-cell {
-  display: grid;
-  min-width: 0;
-}
 .card {
   position: relative;
   scroll-margin-top: 7rem;
   min-width: 0;
   border-radius: var(--r);
 }
-.cards[data-look="fill"] .card {
+.cards[data-look="fill"] .card:not(details) {
   background: var(--card);
-  padding: clamp(1.25rem, 2.1vw, 2.125rem);
+  padding: var(--inside);
 }
 .cards[data-look="line"] .card {
   border-top: 1px solid var(--hair);
@@ -635,6 +632,42 @@ button.badge:hover {
   font-weight: 680;
   font-variant-numeric: tabular-nums;
 }
+
+/* Cards that open. A row of them is two lines of the grid: what always shows, and what opens under it. So the closed
+   cards of a row are equally high, and one that opens does not stretch the one beside it. */
+.cards[data-opens] {
+  grid-auto-rows: auto max-content;
+  row-gap: 0;
+  height: calc(100% + var(--between));
+  margin-top: calc(-1 * var(--between));
+}
+/* The block may be higher than its closed cards. They share that height, and what opens comes on top of it. */
+@media (min-width: 1100px) {
+  .board:not([data-still]) .cards[data-opens] {
+    height: auto;
+    grid-auto-rows: minmax(calc((var(--h) * var(--unit) + var(--between)) / var(--lines)), auto) max-content;
+  }
+}
+.card-cell {
+  display: grid;
+  grid-row: span 2;
+  grid-template: subgrid / minmax(0, 1fr);
+  min-width: 0;
+  padding-top: var(--between);
+}
+/* It reaches over both lines even when it is closed, so only its two parts are painted and touched. */
+details.card {
+  display: grid;
+  grid-row: span 2;
+  grid-template: subgrid / minmax(0, 1fr);
+  pointer-events: none;
+}
+details.card > * {
+  pointer-events: auto;
+}
+details.card::details-content {
+  align-self: start;
+}
 .card summary {
   list-style: none;
   padding-right: 3.25rem;
@@ -642,22 +675,24 @@ button.badge:hover {
 .card summary::-webkit-details-marker {
   display: none;
 }
-/* The whole card opens it. */
-.card summary::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
+/* The ring lies over what has opened. */
+.card summary:focus-visible {
+  position: relative;
+  z-index: 1;
 }
-.card[open] summary::after {
-  bottom: auto;
-  height: 7rem;
-}
-.cards[data-look="fill"] details.card {
+.cards[data-look="fill"] details.card > * {
+  background: var(--card);
   transition: background-color 0.3s;
 }
-.cards[data-look="fill"] details.card:hover {
+.cards[data-look="fill"] details.card:hover > * {
   background: color-mix(in srgb, var(--color-green) 11%, var(--card));
+}
+.cards[data-look="fill"] .card summary {
+  padding: var(--inside) calc(var(--inside) + 3.25rem) var(--inside) var(--inside);
+  border-radius: var(--r);
+}
+.cards[data-look="fill"] .card[open] summary {
+  border-radius: var(--r) var(--r) 0 0;
 }
 .card-plus {
   position: absolute;
@@ -687,12 +722,19 @@ button.badge:hover {
   rotate: 45deg;
 }
 .card-more {
-  position: relative;
   display: grid;
   gap: 0.75rem;
   margin-top: 1.5rem;
-  padding-top: 1.25rem;
+}
+.card-more::before {
+  content: "";
+  margin-bottom: 0.5rem;
   border-top: 1px solid var(--hair);
+}
+.cards[data-look="fill"] .card-more {
+  margin-top: 0;
+  padding: 0 var(--inside) var(--inside);
+  border-radius: 0 0 var(--r) var(--r);
 }
 .card-more > div {
   display: grid;
@@ -719,8 +761,22 @@ button.badge:hover {
   .card[open]::details-content {
     height: auto;
   }
+  /* The corners stay round on the way. The first part gets its lower ones back when the second is gone. */
+  .cards[data-look="fill"] .card::details-content {
+    border-radius: 0 0 var(--r) var(--r);
+  }
+  .cards[data-look="fill"] .card:not([open]) summary {
+    transition:
+      background-color 0.3s,
+      border-radius 0.2s 0.25s;
+  }
   [data-instant] .card::details-content {
     transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card::details-content {
+      transition: none;
+    }
   }
 }
 .card-value {
