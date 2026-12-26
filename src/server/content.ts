@@ -7,20 +7,23 @@ import type { ProjectFile } from "@/data/projects/types";
 import { projectIn } from "@/data/projects/view";
 import { team, type Member, type MemberFile } from "@/data/team";
 import { testimonials, type TestimonialFile } from "@/data/testimonials";
+import { design } from "@/design/initial";
+import type { Design } from "@/design/types";
 import { defaultLocale, type Locale } from "@/i18n/config";
 import { filled } from "@/lib/texts";
 import { changeJson, onBlob, readJson } from "./storage";
 
-/** The content that is edited in the admin panel. The rest of the texts is in src/data and src/i18n. */
+/** The content that is edited in the admin panel. The words of the buttons and of the form are in src/i18n. */
 export interface Content {
   projects: ProjectFile[];
   team: MemberFile[];
   testimonials: TestimonialFile[];
   contacts: Contacts;
+  design: Design;
 }
 
 /** What the site starts with. A part is read from the storage once it has been saved there. */
-const initial: Content = { projects, team, testimonials, contacts };
+const initial: Content = { projects, team, testimonials, contacts, design };
 
 const read = async <K extends keyof Content>(part: K): Promise<Content[K]> => (await readJson<Content[K]>(part)) ?? initial[part];
 
@@ -60,3 +63,6 @@ export const getTestimonials = async (lang: Locale) =>
   published(await onSite("testimonials")).map(({ id, name, company, project, text }) => ({ id, name, company, project, ...filled(text[lang], text[defaultLocale]) }));
 
 export const getContacts = () => onSite("contacts");
+
+/** The sections of a page that are shown */
+export const getDesign = () => onSite("design");

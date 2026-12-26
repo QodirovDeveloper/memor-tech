@@ -1,4 +1,4 @@
-/* The design system: tokens, type, grounds, the section cut and what is built from it. The site
+/* The design system: tokens, type, grounds, the screens and what is built from them. The site
    (app/[lang]/site.css) and the admin panel (app/admin/admin.css) both start from it. */
 
 /* ---------- Tokens ----------
@@ -160,7 +160,10 @@
    of the section it passes. */
 
 :root,
-[data-ground="paper"] {
+[data-ground="paper"],
+[data-ground="base"],
+[data-ground="deep"],
+[data-ground="panel"] {
   /* The logo has a version for light and one for dark. */
   --mark-m: light-dark(var(--color-black), var(--color-green));
   --mark-t: light-dark(var(--color-green), var(--color-white));
@@ -169,7 +172,8 @@
   --on-fill: var(--color-paper);
   --fill-hover: var(--color-green);
 }
-[data-ground="night"] {
+[data-ground="night"],
+[data-ground="scene"] {
   --mark-m: var(--color-green);
   --mark-t: var(--color-white);
   --focus: var(--color-white);
@@ -186,71 +190,7 @@
   --fill-hover: var(--color-white);
 }
 
-/* ---------- The ground of drawings: green with a grid, like a cutting mat ---------- */
-
-.draft {
-  --cell: clamp(28px, 2.6vw, 44px);
-  background-color: var(--color-green);
-  background-image:
-    linear-gradient(rgb(10 13 11 / 0.1) 1px, transparent 1px), linear-gradient(90deg, rgb(10 13 11 / 0.1) 1px, transparent 1px);
-  background-size: var(--cell) var(--cell);
-  background-position: -1px -1px;
-}
-
-/* ---------- The section cut ----------
-   Two layers with the same screens in the same places: the built product and its drawing. The product
-   is visible to the left of the line, the drawing to the right. --cut is the line: 0 is all drawing,
-   1 is all product. Only transforms move, so the browser never repaints the pictures. */
-
-@property --cut {
-  syntax: "<number>";
-  inherits: true;
-  initial-value: 1;
-}
-
-.cut {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-}
-.cut-drawing,
-.cut-window,
-.cut-built,
-.cut-line {
-  position: absolute;
-  inset: 0;
-}
-.cut-window {
-  bottom: -1px;
-  overflow: hidden;
-  transform: translate3d(calc((var(--cut) - 1) * 100%), 0, 0);
-}
-.cut-built {
-  transform: translate3d(calc((1 - var(--cut)) * 100%), 0, 0);
-}
-/* The two transforms cancel out except for a fraction of a pixel, where the drawing would show. */
-.cut-built::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 -2px;
-  width: 3px;
-  background: inherit;
-}
-/* At both ends the line rests just outside the picture. */
-.cut-line {
-  pointer-events: none;
-  transform: translate3d(calc(var(--cut) * 100% + (var(--cut) - 0.5) * 4px), 0, 0);
-}
-.cut-line::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: -1px;
-  width: 2px;
-  background: var(--color-white);
-}
-
-/* ---------- Screens inside a cut ---------- */
+/* ---------- Screens ---------- */
 
 .scene {
   position: absolute;
@@ -277,54 +217,20 @@
   height: 100%;
   object-fit: cover;
 }
-.cut-built .screen {
+.screen {
   box-shadow:
-    0 0 0 1px light-dark(rgb(10 13 11 / 0.1), rgb(255 255 255 / 0.14)),
-    0 30px 60px -20px rgb(10 13 11 / 0.4);
-}
-.cut-drawing .screen {
-  background: var(--color-green);
-  box-shadow: inset 0 0 0 1px rgb(10 13 11 / 0.6);
-}
-/* The frame line has to stay above the picture. */
-.cut-drawing .screen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: inset 0 0 0 1px rgb(10 13 11 / 0.6);
-}
-
-.ground-night {
-  background: var(--color-night);
-}
-.ground-stone {
-  background: light-dark(#d5dbd5, #212722);
-}
-.ground-fog {
-  background: light-dark(#c3cbc4, #1b211c);
-}
-.ground-green {
-  background: var(--color-green);
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 30px 60px -20px rgb(10 13 11 / 0.5);
 }
 
 /* ---------- Project covers ---------- */
 
 .cover {
-  --cut: 1;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   container-type: size;
-}
-.cover .cut-window,
-.cover .cut-built,
-.cover .cut-line {
-  transition: transform 0.55s var(--ease-out);
-}
-/* While the pointer is moving inside, the line keeps close to it. */
-.cover[data-follow] .cut-window,
-.cover[data-follow] .cut-built,
-.cover[data-follow] .cut-line {
-  transition-duration: 0.18s;
-  transition-timing-function: linear;
+  background: linear-gradient(160deg, var(--own), color-mix(in srgb, var(--own) 74%, #0a0d0b));
 }
 .cover .scene {
   transition: scale 0.9s var(--ease-out);
@@ -334,7 +240,7 @@ a:focus-visible .cover .scene {
   scale: 1.025;
 }
 
-/* Tall or square covers: the screens run off the edge, as if the drawing continued. */
+/* Tall or square covers: the screens run off the edge. */
 .cover .screen[data-device="desktop"] {
   height: 62cqh;
   left: 9cqw;
@@ -438,8 +344,24 @@ a:hover > .arrow-down,
   overflow: hidden;
   aspect-ratio: 4 / 5;
 }
-.portrait:not(.draft) {
+.portrait {
   background: light-dark(#cdd4cd, #bcc4bd);
+}
+.no-portrait {
+  background: light-dark(#dde2da, #262c27);
+}
+.no-portrait svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: light-dark(#c6cdc4, #353d37);
+}
+.no-portrait p {
+  position: absolute;
+  inset: auto 1rem 0.875rem;
+  color: light-dark(#414a43, #c3ccc5);
+  font-size: 0.9375rem;
 }
 .portrait img {
   position: absolute;
@@ -538,7 +460,8 @@ textarea.field {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),

@@ -11,6 +11,7 @@ const words: Record<string, string> = {
   large: "Rasm juda katta. Kichikroq nusxasini yuklang.",
   format: "Faqat PNG, JPEG, WebP yoki AVIF rasm boʻladi.",
   small: "Rasm juda kichik. Kompyuter ekrani uchun eni kamida 1000 px, telefon ekrani va portret uchun 500 px kerak.",
+  tiny: "Rasm juda kichik. Kattaroq nusxasini yuklang.",
   disk: "Serverga saqlab boʻlmadi.",
 };
 
@@ -64,3 +65,11 @@ export async function sendPortrait(file: File, { x, y, width }: Crop) {
   const body = await smaller(file, (w, h) => ({ part: { left: x * w, top: y * h, width: width * w, height: Math.min(width * w * 1.25, h) }, widest: 1200 }));
   return send<{ photo: string }>(file.name, body, { portrait: "0,0,1" });
 }
+
+const asItIs = (file: File, widest: number) => (file.size <= MOST ? file : smaller(file, (width, height) => ({ part: { left: 0, top: 0, width, height }, widest })));
+
+/** A picture for the pages, in its own shape */
+export const sendImage = async (file: File) => (await send<{ src: string }>(file.name, await asItIs(file, 2400), { page: "1" })).src;
+
+/** A logo of a partner: its shape, itself in its own colours, and the ground it was made for */
+export const sendLogo = async (file: File) => send<{ logo: string; color: string; ground: string }>(file.name, await asItIs(file, 1400), { logo: "1" });

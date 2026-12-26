@@ -1,0 +1,268 @@
+/* What the constructor lays over the site: frames, handles and tools. It has a colour of its own, so nobody takes
+   it for a part of the page. --k makes up for the scale of the frame: a handle stays as large as a finger. */
+
+:root {
+  --k: 1;
+  --tool: #4f86ff;
+}
+html {
+  scrollbar-width: thin;
+}
+.canvas {
+  position: relative;
+  min-height: 100svh;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.canvas a,
+.canvas button,
+.canvas summary,
+.canvas input {
+  cursor: inherit;
+}
+/* Nothing is opened, filled in or followed here. */
+.canvas input,
+.canvas .site-header :is(a, button) {
+  pointer-events: none;
+}
+
+.canvas .tile-go {
+  display: none;
+}
+
+/* ---------- Elements under the pointer ---------- */
+
+.canvas .el {
+  cursor: grab;
+}
+.canvas .el:hover:not([data-on], [data-moving]) {
+  outline: calc(1.5px * var(--k)) solid var(--tool);
+  outline-offset: calc(2px * var(--k));
+}
+.canvas[data-busy] .el:hover {
+  outline: none;
+}
+.canvas .el[data-on] {
+  touch-action: none;
+}
+.canvas .el[data-moving] {
+  z-index: 30;
+  opacity: 0.86;
+  cursor: grabbing;
+  pointer-events: none;
+}
+.canvas .sec:has([data-moving]) {
+  z-index: 5;
+}
+.canvas [data-carried] {
+  z-index: 20;
+  opacity: 0.9;
+  pointer-events: none;
+}
+/* Pictures may lie under a text. The whole place of an element can be taken. */
+.canvas .el[data-kind="line"] {
+  min-height: 1rem;
+}
+.canvas .rule {
+  position: relative;
+  top: 0.5rem;
+}
+.canvas [contenteditable] {
+  cursor: text;
+  user-select: text;
+  -webkit-user-select: text;
+  outline: calc(2px * var(--k)) solid var(--tool);
+  outline-offset: calc(4px * var(--k));
+  caret-color: var(--tool);
+  min-width: 1ch;
+}
+.canvas .pic:not(:has(img)) {
+  min-height: 6rem;
+  border: calc(1.5px * var(--k)) dashed var(--hair);
+}
+.canvas .empty {
+  border: 1px dashed var(--hair);
+  border-radius: var(--r);
+  padding: 1.75rem;
+  color: var(--quiet);
+}
+
+/* ---------- Sections ---------- */
+
+.canvas .sec:not(.foot):has(> .board:empty)::before {
+  content: "Boʻsh boʻlim. Unga element qoʻshing.";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--quiet);
+}
+.canvas .sec > .board:empty {
+  min-height: 14rem;
+}
+.sec-hidden {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  height: calc(52px * var(--k));
+  background: repeating-linear-gradient(-45deg, #1d2320 0 12px, #232a26 12px 24px);
+  color: #c9d1cb;
+  font-size: calc(14px * var(--k));
+}
+
+/* ---------- Frames and tools ---------- */
+
+.frame,
+.ghost,
+.lines {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+}
+.frame {
+  outline: calc(2px * var(--k)) solid var(--tool);
+  outline-offset: calc(2px * var(--k));
+}
+.frame[data-kind="section"] {
+  z-index: 39;
+  outline-offset: calc(-2px * var(--k));
+}
+.frame[data-kind="part"] {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 calc(5px * var(--k)) var(--tool);
+}
+.ghost {
+  z-index: 38;
+  border-radius: calc(4px * var(--k));
+  background: rgb(79 134 255 / 0.28);
+  outline: calc(2px * var(--k)) solid var(--tool);
+}
+.lines {
+  z-index: 37;
+  background: repeat-x linear-gradient(90deg, rgb(79 134 255 / 0.13) var(--col), transparent var(--col)) 0 0 / var(--step) 100%;
+}
+.tools {
+  position: absolute;
+  left: calc(-2px * var(--k));
+  bottom: calc(100% + 8px * var(--k));
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-radius: calc(8px * var(--k));
+  background: var(--tool);
+  color: #fff;
+  font-size: calc(13px * var(--k));
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+.frame[data-low] .tools {
+  bottom: auto;
+  top: calc(100% + 8px * var(--k));
+}
+/* A section may be higher than the screen, so its tools stay in sight. */
+.frame[data-kind="section"] .tools {
+  position: sticky;
+  top: calc(88px);
+  left: calc(10px * var(--k));
+  bottom: auto;
+  width: max-content;
+  margin: calc(10px * var(--k)) 0 0 calc(10px * var(--k));
+}
+.canvas[data-view="phone"] .frame[data-kind="section"] .tools {
+  top: 70px;
+}
+.tools-name {
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--k));
+  padding: 0 calc(10px * var(--k));
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: calc(36px * var(--k));
+  height: calc(36px * var(--k));
+  border-left: 1px solid rgb(255 255 255 / 0.24);
+  cursor: pointer;
+}
+.tools button:hover {
+  background: rgb(255 255 255 / 0.18);
+}
+.tools button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.tools svg {
+  width: calc(18px * var(--k));
+  height: calc(18px * var(--k));
+}
+
+.handle {
+  position: absolute;
+  z-index: 1;
+  width: calc(28px * var(--k));
+  height: calc(28px * var(--k));
+  translate: -50% -50%;
+  pointer-events: auto;
+  touch-action: none;
+}
+.handle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(12px * var(--k));
+  height: calc(12px * var(--k));
+  border: calc(2px * var(--k)) solid var(--tool);
+  border-radius: 999px;
+  background: #fff;
+}
+.handle:is([data-handle="n"], [data-handle="s"])::before {
+  width: calc(26px * var(--k));
+  height: calc(8px * var(--k));
+}
+.handle:is([data-handle="e"], [data-handle="w"])::before {
+  width: calc(8px * var(--k));
+  height: calc(26px * var(--k));
+}
+.handle[data-handle="nw"] { left: 0; top: 0; cursor: nwse-resize; }
+.handle[data-handle="n"] { left: 50%; top: 0; cursor: ns-resize; }
+.handle[data-handle="ne"] { left: 100%; top: 0; cursor: nesw-resize; }
+.handle[data-handle="e"] { left: 100%; top: 50%; cursor: ew-resize; }
+.handle[data-handle="se"] { left: 100%; top: 100%; cursor: nwse-resize; }
+.handle[data-handle="s"] { left: 50%; top: 100%; cursor: ns-resize; }
+.handle[data-handle="sw"] { left: 0; top: 100%; cursor: nesw-resize; }
+.handle[data-handle="w"] { left: 0; top: 50%; cursor: ew-resize; }
+
+/* A new section goes under the chosen one. */
+.add-here {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  gap: calc(6px * var(--k));
+  height: calc(34px * var(--k));
+  padding: 0 calc(14px * var(--k));
+  translate: -50% 50%;
+  border-radius: 999px;
+  background: var(--tool);
+  color: #fff;
+  font-size: calc(13px * var(--k));
+  font-weight: 600;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.canvas .add-here,
+.canvas .tools button {
+  cursor: pointer;
+}
+.add-here svg {
+  width: calc(16px * var(--k));
+  height: calc(16px * var(--k));
+}

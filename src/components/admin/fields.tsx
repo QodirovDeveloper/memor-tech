@@ -39,7 +39,7 @@ interface TextProps extends Common {
   placeholder?: string;
   max?: number;
   lines?: number;
-  type?: "text" | "email" | "url";
+  type?: "text" | "email" | "url" | "tel";
   /** The label is read out but not shown */
   bare?: boolean;
 }

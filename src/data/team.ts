@@ -1,9 +1,8 @@
 /**
  * The team the site starts with. From the first save in the admin panel on, it is read from storage/team.json.
  *
- * The layout follows the number of people: one is shown as a feature, two to four in a row, more in a grid.
- * Portraits are 4:5 with the eyes in the upper third; the admin panel cuts them that way. The site gives all
- * of them the same grey tone. Without a photo the card shows a drawing in its place.
+ * Portraits are 4:5 with the eyes in the upper third; the admin panel cuts them that way. The site gives all of
+ * them the same grey tone. Without a photo a quiet figure stands in its place.
  */
 import type { Localized } from "@/i18n/config";
 

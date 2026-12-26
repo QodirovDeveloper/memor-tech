@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { formHref } from "@/design/data";
 import { defaultLocale, pageLocale } from "@/i18n";
 import { pageMetadata } from "@/lib/seo";
 import { CaseStudy } from "@/sections/CaseStudy";
-import { getProject, getProjects, nextProject } from "@/server/content";
+import { getDesign, getProject, getProjects, nextProject } from "@/server/content";
 
 type Props = PageProps<"/[lang]/work/[slug]">;
 
@@ -23,5 +24,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function Page({ params }: Props) {
   const { lang, project } = await read(params);
-  return <CaseStudy lang={lang} project={project} next={await nextProject(lang, project.slug)} />;
+  return <CaseStudy lang={lang} project={project} next={await nextProject(lang, project.slug)} contact={formHref(await getDesign(), lang)} />;
 }

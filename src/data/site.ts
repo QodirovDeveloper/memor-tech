@@ -8,10 +8,9 @@ export const site = {
   url: address.replace(/\/$/, ""),
 } as const;
 
-/** Sections in the menu, in this order. Their names are in src/i18n. */
-export const nav = ["work", "services", "team", "about", "contact"] as const;
-
 export interface Contacts {
+  /** +998901234567, or empty */
+  phone?: string;
   email: string;
   /** Username without @ */
   telegram: string;
@@ -21,6 +20,7 @@ export interface Contacts {
 
 /** The contacts the site starts with. From the first save in the admin panel on: storage/contacts.json */
 export const contacts: Contacts = {
+  phone: "",
   email: "khasanboy.dev@gmail.com",
   telegram: "xasanboy_dev",
   github: "https://github.com/QodirovDeveloper",

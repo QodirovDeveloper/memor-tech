@@ -70,6 +70,31 @@ export const Chevron = ({ className = "" }: Props) => (
   </svg>
 );
 
+export const Globe = ({ className = "" }: Props) => (
+  <svg {...base} className={className}>
+    <circle cx="10" cy="10" r="7.25" />
+    <path d="M2.9 10h14.2M10 2.75c2 2 3 4.4 3 7.25s-1 5.25-3 7.25c-2-2-3-4.4-3-7.25s1-5.25 3-7.25z" />
+  </svg>
+);
+
+export const Phone = ({ className = "" }: Props) => (
+  <svg {...base} className={className}>
+    <path d="M4.2 3.2h3l1.5 3.9-1.9 1.4a9.6 9.6 0 0 0 4.7 4.7l1.4-1.9 3.9 1.5v3c0 .6-.5 1-1.1 1A13.6 13.6 0 0 1 3.2 4.3c0-.6.4-1.1 1-1.1z" strokeLinejoin="round" />
+  </svg>
+);
+
+export const Telegram = ({ className = "" }: Props) => (
+  <svg {...base} className={className}>
+    <path d="m2.8 9.6 14.4-5.8-2.5 12.6-4.9-3.6-2.5 2.6-.9-4.4 7.4-5.3" strokeLinejoin="round" />
+  </svg>
+);
+
+export const Mail = ({ className = "" }: Props) => (
+  <svg {...base} className={className}>
+    <path d="M2.8 4.8h14.4v10.4H2.8zM3 5l7 5.8L17 5" strokeLinejoin="round" />
+  </svg>
+);
+
 /** One circle, two halves: the light and the dark theme */
 export const Halves = ({ className = "" }: Props) => (
   <svg {...base} className={className}>

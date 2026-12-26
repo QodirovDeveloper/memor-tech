@@ -2,6 +2,12 @@ type Props = { className?: string };
 
 const base = { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.75, "aria-hidden": true } as const;
 
+export const Layout = ({ className = "" }: Props) => (
+  <svg {...base} className={className}>
+    <path d="M3.5 4.5h17v15h-17zM3.5 9h17M9.5 9v10.5" />
+  </svg>
+);
+
 export const Inbox = ({ className = "" }: Props) => (
   <svg {...base} className={className}>
     <path d="M3.5 13.5 6.5 5h11l3 8.5V19h-17zM3.5 13.5h5l1.2 2.5h4.6l1.2-2.5h5" />

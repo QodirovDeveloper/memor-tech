@@ -1,12 +1,10 @@
 import Image from "next/image";
-import { drawingSrc, screenSrc } from "@/data/projects/pictures";
+import { screenSrc } from "@/data/projects/pictures";
 import type { Screen } from "@/data/projects/types";
 
 interface Props {
   slug: string;
   screens: Screen[];
-  /** "built" is the real screen, "drawing" its line drawing in exactly the same place. */
-  mode: "built" | "drawing";
   /** Rendered widths, for responsive images */
   sizes: { desktop: string; phone: string };
   /** First picture of the page */
@@ -23,19 +21,19 @@ const kindOf = (screens: Screen[]) => {
 };
 
 /** One or more product screens laid out by the styles of .stage (site.css) or .cover (system.css). */
-export function Scene({ slug, screens, mode, sizes, eager }: Props) {
+export function Scene({ slug, screens, sizes, eager }: Props) {
   return (
     <div className="scene" data-kind={kindOf(screens)}>
       {screens.map((s) => (
         <div key={s.file} className="screen" data-device={s.device}>
           <Image
-            src={(mode === "built" ? screenSrc : drawingSrc)(slug, s)}
-            alt={mode === "built" ? s.text : ""}
+            src={screenSrc(slug, s)}
+            alt={s.text}
             fill
             sizes={sizes[s.device]}
-            quality={mode === "built" ? 75 : 60}
+            quality={75}
             draggable={false}
-            {...(eager ? { loading: "eager" as const, fetchPriority: mode === "built" ? ("high" as const) : ("auto" as const) } : {})}
+            {...(eager ? { loading: "eager" as const, fetchPriority: "high" as const } : {})}
           />
         </div>
       ))}

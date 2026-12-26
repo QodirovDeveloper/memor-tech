@@ -4,11 +4,14 @@ import { refresh, revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Contacts } from "@/data/site";
+import type { Design } from "@/design/types";
 import { inquiryStatuses, type InquiryStatus } from "@/lib/contact";
 import { idOf, missing, type Entry, type Kind, type Lists } from "@/lib/publish";
 import { slugify } from "@/lib/texts";
 import { checkContacts, checkMember, checkProject, checkTestimonial, type Errors } from "@/server/check";
+import { checkDesign } from "@/server/check-design";
 import { changeContent, CONTENT_TAG } from "@/server/content";
+import { getVersions, keepVersion } from "@/server/versions";
 import { changeInquiry, removeInquiry } from "@/server/inquiries";
 import { limiter, visitor } from "@/server/limit";
 import { isAdmin, requireAdmin, signIn, signOut } from "@/server/session";
@@ -149,6 +152,59 @@ export async function saveContacts(input: Contacts): Promise<SaveResult<Contacts
   }
   renewSite();
   return { value };
+}
+
+/* ---------- The pages, from the constructor ---------- */
+
+/** The order in which projects and people are shown, by their ids */
+export interface Order {
+  projects: string[];
+  team: string[];
+}
+
+/** Known ids in the given order, everything else behind them. Undefined when nothing moves. */
+function ordered<T extends Entry>(list: T[], ids: string[]) {
+  const place = (e: T) => (ids.includes(idOf(e)) ? ids.indexOf(idOf(e)) : ids.length);
+  // Hidden entries are not in the constructor. Each stays behind the one it followed.
+  let last = -1;
+  const keys = list.map((e) => (last = ids.includes(idOf(e)) ? place(e) : last));
+  const next = list.map((e, i) => ({ e, key: keys[i], i })).sort((a, b) => a.key - b.key || a.i - b.i);
+  return next.every(({ i }, k) => i === k) ? undefined : next.map(({ e }) => e);
+}
+
+/** Puts the pages of the constructor on the site. The version they replace is kept. */
+export async function publishDesign(input: Design, order: Order, force = false): Promise<SaveResult<Design>> {
+  if (!(await isAdmin())) return { problem: "session" };
+  const { value, errors } = checkDesign(input);
+  if (Object.keys(errors).length) return { errors };
+  if (!value.pages.home.length) return { problem: "gone" };
+  let result = { problem: "conflict" } as SaveResult<Design>;
+  let old: Design | undefined;
+  try {
+    await changeContent("design", (now) => {
+      if (!force && now.updated !== input?.updated) return undefined;
+      const next: Design = { ...value, updated: new Date().toISOString() };
+      old = now.updated ? now : undefined;
+      result = { value: next };
+      return next;
+    });
+    if ("value" in result) {
+      if (old) await keepVersion(old).catch((e) => console.error("admin: version not kept", e?.code ?? e));
+      const ids = (list: unknown) => (Array.isArray(list) ? list.filter((x): x is string => typeof x === "string") : []);
+      await changeContent("projects", (list) => ordered(list, ids(order?.projects)));
+      await changeContent("team", (list) => ordered(list, ids(order?.team)));
+    }
+  } catch (e) {
+    return { problem: notSaved(e) };
+  }
+  if ("value" in result) renewSite();
+  return result;
+}
+
+/** What was on the site before, the newest first */
+export async function readVersions(): Promise<Design[]> {
+  await requireAdmin();
+  return getVersions();
 }
 
 /* ---------- Inquiries ---------- */

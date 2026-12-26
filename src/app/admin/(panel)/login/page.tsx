@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { Logo } from "@/components/brand/Logo";
@@ -11,7 +12,8 @@ export default async function Login() {
   if (await isAdmin()) redirect("/admin");
   return (
     <main className="grid min-h-svh lg:grid-cols-2">
-      <div data-ground="green" className="draft flex flex-col justify-between gap-16 p-[clamp(1.25rem,4.2vw,4.5rem)] text-black">
+      <div data-ground="night" className="relative isolate flex flex-col justify-between gap-16 overflow-hidden bg-black p-[clamp(1.25rem,4.2vw,4.5rem)] text-white">
+        <Image src="/scene/hall-wide.webp" alt="" fill sizes="(max-width: 1023px) 100vw, 60vw" quality={85} loading="eager" className="-z-10 object-cover object-[78%_60%] opacity-80" />
         <p className="text-[1.3125rem]">
           <Logo />
         </p>

@@ -4,6 +4,9 @@ const nextConfig: NextConfig = {
   // The pages of the site are static and are made anew after a save in the admin panel, so no cache components
   // are needed.
   poweredByHeader: false,
+  // Next guesses the route of an address from those it has seen. Our addresses without a language are rewrites, so
+  // after /abc or /ru it takes /work for a language, and asks for it without end.
+  experimental: { optimisticRouting: false },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [60, 75, 85],
@@ -11,7 +14,7 @@ const nextConfig: NextConfig = {
     imageSizes: [96, 160, 256, 320],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // Only pictures of the site and those uploaded in the admin panel
-    localPatterns: ["/work/**", "/team/**", "/media/**"].map((pathname) => ({ pathname, search: "" })),
+    localPatterns: ["/work/**", "/team/**", "/scene/**", "/partners/**", "/media/**"].map((pathname) => ({ pathname, search: "" })),
   },
   // Share cards are drawn from these files. A hosting service that packs each route by itself has to know that.
   outputFileTracingIncludes: { "/og/*": ["./public/work/**/*", "./src/components/brand/logo-on-dark.png"] },
@@ -19,6 +22,7 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       { source: "/", destination: "/uz" },
+      { source: "/work", destination: "/uz/work" },
       { source: "/work/:slug", destination: "/uz/work/:slug" },
     ];
   },
@@ -26,8 +30,6 @@ const nextConfig: NextConfig = {
     return [
       { source: "/uz", destination: "/", permanent: true },
       { source: "/uz/:path+", destination: "/:path+", permanent: true },
-      { source: "/work", destination: "/#work", permanent: false },
-      { source: "/:lang(ru|en)/work", destination: "/:lang#work", permanent: false },
     ];
   },
   async headers() {

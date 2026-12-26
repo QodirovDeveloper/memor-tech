@@ -4,7 +4,7 @@ import { useOptimistic, useState, useTransition } from "react";
 import { deleteInquiry, setNote, setStatus } from "@/app/admin/actions";
 import { Plus } from "@/components/ui/icons";
 import { languageNames } from "@/i18n/config";
-import { inquiryStatuses, type InquiryStatus } from "@/lib/contact";
+import { formatPhone, inquiryStatuses, phoneChat, phoneLink, type InquiryStatus } from "@/lib/contact";
 import type { StoredInquiry } from "@/server/inquiries";
 import { Confirm } from "./Confirm";
 import { Choice } from "./fields";
@@ -19,12 +19,11 @@ interface Dated extends StoredInquiry {
 
 interface Props {
   list: Dated[];
-  types: Record<string, string>;
   /** Whether new inquiries are also sent to Telegram */
   telegram: boolean;
 }
 
-export function Inquiries({ list, types, telegram }: Props) {
+export function Inquiries({ list, telegram }: Props) {
   const [filter, setFilter] = useState<InquiryStatus | "all">("all");
   const shown = list.filter((q) => filter === "all" || q.status === filter);
   const count = (s: InquiryStatus) => list.filter((q) => q.status === s).length;
@@ -50,7 +49,7 @@ export function Inquiries({ list, types, telegram }: Props) {
       {shown.length > 0 ? (
         <ul className="mt-8 border-b border-ink lg:mt-10">
           {shown.map((q) => (
-            <Item key={q.id} inquiry={q} type={types[q.type] ?? q.type} />
+            <Item key={q.id} inquiry={q} />
           ))}
         </ul>
       ) : (
@@ -63,7 +62,7 @@ export function Inquiries({ list, types, telegram }: Props) {
   );
 }
 
-function Item({ inquiry, type }: { inquiry: Dated; type: string }) {
+function Item({ inquiry }: { inquiry: Dated }) {
   const [q, change] = useOptimistic(inquiry, (old, next: Partial<Dated>) => ({ ...old, ...next }));
   const [error, setError] = useState<string>();
   const [, start] = useTransition();
@@ -84,7 +83,7 @@ function Item({ inquiry, type }: { inquiry: Dated; type: string }) {
               {fresh && <span className="size-2.5 shrink-0 rounded-full bg-green" />}
               <span className="[overflow-wrap:anywhere]">{q.name}</span>
             </span>
-            <span className="mt-0.5 block text-slate">{type}</span>
+            <span className="mt-0.5 block text-slate tabular-nums">{q.phone ? formatPhone(q.phone) : q.email}</span>
           </span>
           <span className="flex flex-wrap gap-x-4 text-slate max-md:col-start-1 md:justify-end">
             <span className={fresh ? "font-[580] text-leaf" : ""}>{names[q.status]}</span>
@@ -95,9 +94,11 @@ function Item({ inquiry, type }: { inquiry: Dated; type: string }) {
 
         <div className="grid gap-x-12 gap-y-9 pt-1 pb-10 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
           <div>
-            <p className="type-lead max-w-[34em] whitespace-pre-line [overflow-wrap:anywhere]">{q.message}</p>
-            <ul className="mt-7 grid border-b border-rule">
-              <Address name="Email" text={q.email} href={`mailto:${q.email}?subject=${encodeURIComponent(`MemorTech: ${type}`)}`} />
+            {q.message && <p className="type-lead mb-7 max-w-[34em] whitespace-pre-line [overflow-wrap:anywhere]">{q.message}</p>}
+            <ul className="grid border-b border-rule">
+              {q.phone && <Address name="Telefon" text={formatPhone(q.phone)} href={phoneLink(q.phone)} />}
+              {q.phone && <Address name="Telegram" text="Shu raqamga yozish" copy={phoneChat(q.phone)} href={phoneChat(q.phone)} />}
+              {q.email && <Address name="Email" text={q.email} href={`mailto:${q.email}?subject=MemorTech`} />}
               {q.telegram && <Address name="Telegram" text={q.telegram} href={telegramLink(q.telegram)} />}
             </ul>
             <p className="type-note mt-3 text-slate">Saytni shu tilda oʻqigan: {languageNames[q.lang]}</p>
@@ -108,7 +109,7 @@ function Item({ inquiry, type }: { inquiry: Dated; type: string }) {
             <Confirm
               className="link inline-flex min-h-11 items-center gap-2 justify-self-start text-slate"
               title="Soʻrov oʻchirilsinmi?"
-              text={`${q.name} yuborgan xabar va aloqa maʼlumotlari butunlay oʻchadi.`}
+              text={`${q.name} qoldirgan aloqa maʼlumotlari butunlay oʻchadi.`}
               action="Oʻchirish"
               onYes={() => act({}, () => deleteInquiry(q.id))}
             >
@@ -130,7 +131,7 @@ function Item({ inquiry, type }: { inquiry: Dated; type: string }) {
 /** A phone number opens its chat as well: t.me/+998… */
 const telegramLink = (typed: string) => `https://t.me/${/^@?[a-z]/i.test(typed) ? typed.replace("@", "") : `+${typed.replace(/\D/g, "")}`}`;
 
-function Address({ name, text, href }: { name: string; text: string; href: string }) {
+function Address({ name, text, href, copy = text }: { name: string; text: string; href: string; copy?: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <li className="flex items-center justify-between gap-4 border-t border-rule py-1.5">
@@ -141,7 +142,7 @@ function Address({ name, text, href }: { name: string; text: string; href: strin
       <button
         type="button"
         aria-label={`${name}: nusxalash`}
-        onClick={() => navigator.clipboard?.writeText(text).then(() => setCopied(true), () => undefined)}
+        onClick={() => navigator.clipboard?.writeText(copy).then(() => setCopied(true), () => undefined)}
         className="inline-flex min-h-11 min-w-11 items-center justify-center text-slate transition-colors hover:text-ink"
       >
         {copied ? <span className="type-note">Nusxalandi</span> : <Copy className="size-5.5" />}

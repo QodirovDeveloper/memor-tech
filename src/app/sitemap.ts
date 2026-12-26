@@ -10,6 +10,7 @@ export const revalidate = 300;
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages = [
     { path: "/", priority: 1, images: undefined },
+    { path: "/work", priority: 0.9, images: undefined },
     ...(await getProjects(defaultLocale)).map((p) => ({
       path: `/work/${p.slug}`,
       priority: 0.8,

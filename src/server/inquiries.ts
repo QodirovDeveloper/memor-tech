@@ -15,6 +15,10 @@ export interface StoredInquiry extends Inquiry {
   status: InquiryStatus;
   /** For the team only */
   note: string;
+  /** The first form of the site asked for these instead of the phone. */
+  email?: string;
+  telegram?: string;
+  message?: string;
 }
 
 /** No old versions are kept here, so deleting an inquiry really removes the person's data. */

@@ -1,8 +1,8 @@
 # MemorTech sayti
 
-Kompaniya sayti va uning boshqaruv paneli. Sayt uch tilda (oʻzbek, rus, ingliz), kunduzgi va tungi rejimda ishlaydi.
+Kompaniya sayti va uning boshqaruv paneli. Sayt uch tilda (oʻzbek, rus, ingliz), kunduzgi va tungi rejimda ishlaydi. Sahifalar paneldagi konstruktorda, saytning oʻzida tahrirlanadi.
 
-Next.js (App Router), TypeScript, Tailwind CSS. Animatsiya uchun `motion` faqat bosh sahifadagi showreel qismida ishlatilgan.
+Next.js (App Router), TypeScript, Tailwind CSS.
 
 ## Ishga tushirish
 
@@ -22,17 +22,35 @@ Manzil: `/admin`. Parol `.env.local` faylidagi `ADMIN_PASSWORD` qatorida turadi 
 
 | Boʻlim | Nima qilinadi |
 | --- | --- |
-| Soʻrovlar | Saytdagi formadan kelgan xabarlar: javob berish, holati, eslatma, oʻchirish |
-| Loyihalar | Qoʻshish, tahrirlash, skrinshot yuklash, tartibi, yashirish |
-| Jamoa | Odam qoʻshish, portretni chizmaga moslab kesish |
+| Dizayn | Konstruktor: bosh sahifa va Portfolio sahifasi saytdagi koʻrinishida tahrirlanadi |
+| Soʻrovlar | Saytdagi formadan kelgan ism va telefonlar: qoʻngʻiroq, Telegram, holati, eslatma, oʻchirish |
+| Loyihalar | Qoʻshish, tahrirlash, skrinshot yuklash, muqova rangi, tartibi, yashirish |
+| Jamoa | Odam qoʻshish, portretni chiziqlarga moslab kesish |
 | Fikrlar | Mijoz fikri. Faqat “Mijoz rozi” belgilangani saytga chiqadi |
-| Aloqa | Email, Telegram, GitHub, LinkedIn |
+| Aloqa | Telefon, email, Telegram, GitHub, LinkedIn |
 
 - Saqlangan narsa saytda darhol yangilanadi. Bosh sahifa, filtr, umumiy sonlar, sitemap va ulashish rasmi ham oʻzi oʻzgaradi.
 - Yangi yozuv “Saytga chiqarish” bosilguncha yashirin turadi. Uni “Koʻrib chiqish” orqali oldindan koʻrish mumkin.
 - Tarjima yozilmagan joyda oʻzbekcha matn chiqadi. Nechta matn qolgani RU va EN yonida koʻrinadi.
-- Yuklangan skrinshotning yashil fondagi chizmasi oʻzi yasaladi.
 - Natijaga faqat tekshirsa boʻladigan raqamni yozing.
+
+### Konstruktor
+
+| Nima qilasiz | Qanday |
+| --- | --- |
+| Tanlash | Elementni bosing. Oʻng tomonda uning sozlamalari chiqadi |
+| Koʻchirish | Torting. Element toʻr chizigʻiga oʻzi yopishadi, boshqa boʻlimga ham oʻtadi. Strelkalar bir qadam suradi |
+| Oʻlchami | Ramkadagi tutqichlardan torting |
+| Matnni yozish | Tanlangan matnni yana bir marta bosing. Tepada tilni almashtirib, tarjimasini ham shu yerda yozing |
+| Yangi element yoki boʻlim | “Qoʻshish” tugmasi: bosing yoki sahifaga torting |
+| Loyiha, kartochka, hamkor | Blokni tanlab, ichidagisini bosing: tartibi, oʻlchami, matni |
+| Telefon koʻrinishi | Tepadagi telefon belgisi. U yerda koʻchirilgan narsa kompyuterdagi joyini oʻzgartirmaydi |
+| Ortga | Ctrl+Z. “Oldingi versiyalar” roʻyxatida saytga chiqqan oxirgi 8 ta koʻrinish ham turadi |
+
+- Oʻzgarishlar “Saytga chiqarish” bosilguncha faqat shu brauzerda turadi va oʻzi saqlanib boradi.
+- **Hamkorlar:** istalgan logotipni yuklang. Foni olib tashlanadi, saytda bir rangda turadi, ustiga borilganda oʻz rangiga qaytadi.
+- Menyu boʻlimlardan yigʻiladi: boʻlimda “Menyuda koʻrinsin” yoqilgan boʻlsa, chiqadi.
+- Loyiha soni, soha va texnologiyalar soni qoʻlda yozilmaydi, saytdagi maʼlumotdan hisoblanadi.
 
 ## Maʼlumotlar qayerda
 
@@ -40,6 +58,7 @@ Kompyuterda va oʻz serveringizda: `storage/` papkasida (boshqa joy kerak boʻls
 
 | Nomi | Nima |
 | --- | --- |
+| `design.json`, `design-versions.json` | Sahifalar va ularning oldingi koʻrinishlari |
 | `projects.json`, `team.json`, `testimonials.json`, `contacts.json` | Saytdagi maʼlumotlar |
 | `inquiries.json` | Mijozlarning soʻrovlari |
 | `media/` | Yuklangan rasmlar |
@@ -47,16 +66,15 @@ Kompyuterda va oʻz serveringizda: `storage/` papkasida (boshqa joy kerak boʻls
 
 - **Zaxira nusxa:** shu fayllarni nusxalashning oʻzi yetadi. Ular ichida mijozlarning aloqa maʼlumotlari bor, GitHubga qoʻymang (`storage/` `.gitignore` da yopilgan).
 - **Eski holatga qaytarish:** kerakli faylni `backup/` dan olib, asosiysining oʻrniga qoʻying. Papkada sayt 5 daqiqa ichida yangilanadi, Vercelʼda paneldan biror narsani saqlang yoki Redeploy bosing.
-- `src/data/` dagi loyiha, jamoa va aloqa maʼlumotlari faqat boshlangʻich nusxa. Boʻlim panelda birinchi marta saqlangach, sayt uni ombordan oʻqiydi.
+- `src/design/initial.ts` dagi sahifalar va `src/data/` dagi loyiha, jamoa, aloqa maʼlumotlari faqat boshlangʻich nusxa. Boʻlim panelda birinchi marta saqlangach, sayt uni ombordan oʻqiydi.
 
 ## Kodda qolgan matnlar
 
 | Nimani oʻzgartirasiz | Qayerda |
 | --- | --- |
-| Xizmatlar | `src/data/services.ts` |
-| Ish bosqichlari | `src/data/process.ts` |
-| Sarlavha, tugma va “Biz haqimizda” matni | `src/i18n/uz.ts`, `ru.ts`, `en.ts` |
-| Ranglar va shrift oʻlchamlari | `src/styles/system.css` |
+| Forma, menyu, loyiha sahifasidagi doimiy yozuvlar | `src/i18n/uz.ts`, `ru.ts`, `en.ts` |
+| Ranglar | `src/styles/system.css` |
+| Elementlarning koʻrinishi va toʻr | `src/styles/design.css` |
 
 Bu matnlar uchala tilda yozilishi shart. Biri qolib ketsa, TypeScript xato koʻrsatadi va build toʻxtaydi.
 
@@ -118,4 +136,5 @@ Yangi versiya qoʻyganda `storage/` ga tegmang. Kompyuterda tahrirlagan maʼlumo
 - Asosiy til oʻzbekcha: `/`. Ruscha: `/ru`, inglizcha: `/en`.
 - `public/` dagi rasmni eski nomi bilan almashtirsangiz, sayt 30 kungacha eskisini koʻrsatishi mumkin. Yangi nom bering.
 - Yashil fonda matn doim qora: oq matn bu yashilda yaxshi oʻqilmaydi.
+- Manzaralar (`public/scene/`) shu sayt uchun chizilgan, birovning surati emas.
 - Shrift: Onest (SIL Open Font License, `src/fonts/OFL.txt`). Oʻzbekcha oʻ va gʻ uchun `ʻ` (U+02BB), tutuq belgisi uchun `ʼ` (U+02BC) ishlatilgan. Panel oddiy `'` belgisini oʻzi toʻgʻrilaydi.

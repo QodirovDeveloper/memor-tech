@@ -1,8 +1,7 @@
 import { after } from "next/server";
 import { site } from "@/data/site";
 import { defaultLocale, isLocale, languageNames } from "@/i18n/config";
-import { uz } from "@/i18n/uz";
-import { checkInquiry, inquiryText, readInquiry } from "@/lib/contact";
+import { checkInquiry, formatPhone, phoneChat, readInquiry } from "@/lib/contact";
 import { storeInquiry } from "@/server/inquiries";
 import { limiter, visitor } from "@/server/limit";
 
@@ -11,7 +10,7 @@ import { limiter, visitor } from "@/server/limit";
  * TELEGRAM_CHAT_ID). One of the two is enough. When neither works, the form offers email and Telegram instead,
  * so no inquiry is lost.
  */
-const MAX_BODY = 20_000;
+const MAX_BODY = 4_000;
 const tooMany = limiter(5, 10);
 
 const reply = (status: number, body: object) => Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
@@ -64,8 +63,8 @@ export async function POST(request: Request) {
     },
   );
 
-  // The team reads it in Uzbek and sees which language to answer in.
-  const text = [`Yangi soʻrov (sayt tili: ${languageNames[lang]})`, "", inquiryText(inquiry, uz.contact.form.types), ...(stored ? ["", `${site.url}/admin`] : [])].join("\n");
+  // The team reads it in Uzbek and sees which language to speak.
+  const text = [`Yangi soʻrov (sayt tili: ${languageNames[lang]})`, "", inquiry.name, formatPhone(inquiry.phone), phoneChat(inquiry.phone), ...(stored ? ["", `${site.url}/admin/inquiries`] : [])].join("\n");
   if (stored) {
     after(() => tellTelegram(text));
     return reply(200, { ok: true });

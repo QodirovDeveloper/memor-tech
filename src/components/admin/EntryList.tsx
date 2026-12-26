@@ -4,10 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { moveEntry, publishEntry } from "@/app/admin/actions";
-import { Scene } from "@/components/stage/Scene";
-import { PortraitDrawing } from "@/components/team/PortraitDrawing";
+import { NoPortrait } from "@/components/team/NoPortrait";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowUp, Plus } from "@/components/ui/icons";
+import { Cover } from "@/components/work/Cover";
 import type { Project } from "@/data/projects/types";
 import type { Kind } from "@/lib/publish";
 import { never, readDraft } from "./drafts";
@@ -126,29 +126,23 @@ function Notes({ name, notes }: { name: string; notes: string[] }) {
 
 const sizes = { desktop: "240px", phone: "120px" };
 
-/** The picture says it too: a hidden entry is a drawing, a published one is the real thing. */
+/** The picture says it too: a hidden entry has lost its colours. */
 function Look({ row: { id, hidden, cover, photo }, portrait }: { row: Row; portrait: boolean }) {
   if (portrait)
-    return photo ? (
-      <div className="portrait w-20 md:w-24">
-        <Image src={photo} alt="" fill sizes="100px" quality={75} />
-      </div>
-    ) : (
-      <div className="portrait draft w-20 text-black md:w-24 [&_svg]:stroke-[3.5]">
-        <PortraitDrawing />
+    return (
+      <div className="w-20 md:w-24">
+        {photo ? (
+          <div className="portrait">
+            <Image src={photo} alt="" fill sizes="100px" quality={75} />
+          </div>
+        ) : (
+          <NoPortrait />
+        )}
       </div>
     );
   return (
-    <div className="cut cover aspect-[16/10] w-28 md:w-56" data-hidden={hidden || undefined}>
-      <div className="cut-drawing draft">
-        <Scene slug={id} screens={cover?.screens ?? []} mode="drawing" sizes={sizes} />
-      </div>
-      <div className="cut-window">
-        <div className={`cut-built ground-${cover?.ground ?? "stone"}`}>
-          <Scene slug={id} screens={(cover?.screens ?? []).map((s) => ({ ...s, text: "" }))} mode="built" sizes={sizes} />
-        </div>
-      </div>
-      <div className="cut-line" />
+    <div data-hidden={hidden || undefined} className="look">
+      {cover && <Cover slug={id} cover={{ ...cover, screens: cover.screens.map((s) => ({ ...s, text: "" })) }} sizes={sizes} className="aspect-[16/10] w-28 md:w-56" />}
     </div>
   );
 }

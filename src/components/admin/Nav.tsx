@@ -6,29 +6,33 @@ import { logout } from "@/app/admin/actions";
 import { Logo } from "@/components/brand/Logo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { ArrowOut } from "@/components/ui/icons";
-import { At, Inbox, Leave, People, Quote, Screens } from "./icons";
+import { At, Inbox, Layout, Leave, People, Quote, Screens } from "./icons";
 
 const tabs = [
-  { href: "/admin", name: "Soʻrovlar", Icon: Inbox },
+  { href: "/admin", name: "Dizayn", Icon: Layout },
+  { href: "/admin/inquiries", name: "Soʻrovlar", Icon: Inbox },
   { href: "/admin/projects", name: "Loyihalar", Icon: Screens },
   { href: "/admin/team", name: "Jamoa", Icon: People },
   { href: "/admin/testimonials", name: "Fikrlar", Icon: Quote },
   { href: "/admin/contacts", name: "Aloqa", Icon: At },
 ];
 
-/** A dark column on computers. On phones it is a bar at the top, with the tabs at the bottom of the screen. */
-export function Nav({ fresh }: { fresh: number }) {
+/**
+ * A dark column on computers. On phones it is a bar at the top, with the tabs at the bottom of the screen. Beside
+ * the constructor (`slim`) it takes as little room as it can.
+ */
+export function Nav({ fresh, slim }: { fresh: number; slim?: boolean }) {
   const path = usePathname();
   return (
-    <header data-ground="night" className="flex items-center justify-between bg-night px-5 text-white max-lg:h-14 lg:sticky lg:top-0 lg:h-svh lg:flex-col lg:items-stretch lg:justify-start lg:px-6 lg:py-7">
-      <Link href="/admin" aria-label="MemorTech, boshqaruv paneli" className="flex min-h-11 items-center text-[1.1875rem] lg:text-[1.3125rem]">
+    <header data-ground="night" data-slim={slim || undefined} className="nav flex items-center justify-between bg-night px-5 text-white max-lg:h-14 lg:sticky lg:top-0 lg:h-svh lg:flex-col lg:items-stretch lg:justify-start lg:px-6 lg:py-7">
+      <Link href="/admin" aria-label="MemorTech, boshqaruv paneli" className="nav-logo flex min-h-11 items-center text-[1.1875rem] lg:text-[1.3125rem]">
         <Logo />
       </Link>
       <nav aria-label="Boʻlimlar" className="tabs max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-40 max-lg:border-t max-lg:border-seam max-lg:bg-night lg:mt-12">
-        <ul className="grid max-lg:grid-cols-5">
+        <ul className="grid max-lg:grid-cols-6">
           {tabs.map(({ href, name, Icon }) => {
             const here = href === "/admin" ? path === href : path.startsWith(href);
-            const count = href === "/admin" ? fresh : 0;
+            const count = href === "/admin/inquiries" ? fresh : 0;
             return (
               <li key={href}>
                 <Link
@@ -42,7 +46,7 @@ export function Nav({ fresh }: { fresh: number }) {
                   </span>
                   {name}
                   {count > 0 && (
-                    <span className="ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-green px-1.5 text-[0.875rem] font-[640] text-black tabular-nums max-lg:sr-only">
+                    <span className="nav-count ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-green px-1.5 text-[0.875rem] font-[640] text-black tabular-nums max-lg:sr-only">
                       {count}
                       <span className="sr-only"> ta yangi</span>
                     </span>
@@ -53,7 +57,7 @@ export function Nav({ fresh }: { fresh: number }) {
           })}
         </ul>
       </nav>
-      <div className="flex items-center max-lg:-mr-2.5 lg:mt-auto lg:-mx-2.5 lg:justify-between lg:border-t lg:border-seam lg:pt-3">
+      <div className="nav-end flex items-center max-lg:-mr-2.5 lg:mt-auto lg:-mx-2.5 lg:justify-between lg:border-t lg:border-seam lg:pt-3">
         <a href="/" target="_blank" className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-mist transition-colors hover:text-white">
           Sayt
           <ArrowOut />

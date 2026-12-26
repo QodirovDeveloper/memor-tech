@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
-import { PortraitDrawing } from "@/components/team/PortraitDrawing";
 import { buttonClass } from "@/components/ui/Button";
 import type { Crop } from "@/server/pictures";
+import { PortraitGuide } from "./PortraitGuide";
 import { sendPortrait } from "./upload";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 const SMALLEST = 400;
 const between = (n: number, min: number, max: number) => Math.min(Math.max(n, min), max);
 
-/** A photo is moved and enlarged under the drawing until the head fits it, so all portraits of the site match. */
+/** A photo is moved and enlarged under the guide lines until the head fits it, so all portraits of the site match. */
 export function PortraitTool({ file, onDone, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [src, setSrc] = useState("");
@@ -68,7 +68,7 @@ export function PortraitTool({ file, onDone, onClose }: Props) {
   return (
     <dialog ref={dialog} data-ground="paper" aria-label="Portretni joylash" className="dialog" onClose={onClose}>
       <div className="p-5 md:p-7">
-        <p className="type-title">Boshni chizmaga moslang</p>
+        <p className="type-title">Boshni chiziqlarga moslang</p>
         <div
           tabIndex={0}
           role="application"
@@ -92,7 +92,7 @@ export function PortraitTool({ file, onDone, onClose }: Props) {
             />
           )}
           <div className="pointer-events-none absolute inset-0 text-white drop-shadow-[0_0_1px_rgb(10_13_11)]">
-            <PortraitDrawing />
+            <PortraitGuide />
           </div>
         </div>
         <label className="mt-4 flex min-h-11 items-center gap-4">

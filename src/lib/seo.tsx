@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getDictionary, localePath, locales, type Locale, type Localized } from "@/i18n";
 import type { Project } from "@/data/projects/types";
-import { getServices } from "@/data/services";
 import { site, socials, type Contacts } from "@/data/site";
 
 const ogLocale: Localized<string> = { uz: "uz_UZ", ru: "ru_RU", en: "en_US" };
@@ -45,7 +44,7 @@ export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />;
 }
 
-export const organizationJsonLd = (lang: Locale, contacts: Contacts) => ({
+export const organizationJsonLd = (lang: Locale, contacts: Contacts, services: { name: string; text: string }[]) => ({
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   "@id": `${site.url}/#organization`,
@@ -55,13 +54,14 @@ export const organizationJsonLd = (lang: Locale, contacts: Contacts) => ({
   image: `${site.url}/og/home.jpg`,
   description: getDictionary(lang).meta.description,
   email: contacts.email,
+  ...(contacts.phone && { telephone: contacts.phone }),
   address: { "@type": "PostalAddress", addressCountry: "UZ" },
   knowsLanguage: locales,
   sameAs: socials(contacts).map((s) => s.href),
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: getDictionary(lang).services.title,
-    itemListElement: getServices(lang).map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.what } })),
+    name: getDictionary(lang).footer.services,
+    itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name, description: s.text } })),
   },
 });
 

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { projectIn } from "@/data/projects/view";
+import { formHref } from "@/design/data";
 import { locales, pageLocale } from "@/i18n";
 import { CaseStudy } from "@/sections/CaseStudy";
-import { getContent, nextProject } from "@/server/content";
+import { getContent, getDesign, nextProject } from "@/server/content";
 import { requireAdmin } from "@/server/session";
 
 export default async function Preview({ params }: PageProps<"/admin/preview/[lang]/[slug]">) {
@@ -33,7 +34,7 @@ export default async function Preview({ params }: PageProps<"/admin/preview/[lan
           </div>
         </div>
       </div>
-      <CaseStudy lang={lang} project={projectIn(lang, project)} next={await nextProject(lang, slug)} />
+      <CaseStudy lang={lang} project={projectIn(lang, project)} next={await nextProject(lang, slug)} contact={formHref(await getDesign(), lang)} />
     </>
   );
 }

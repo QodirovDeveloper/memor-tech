@@ -1,59 +1,48 @@
 import Link from "next/link";
-import { getDictionary, localePath, type Locale } from "@/i18n";
-import { getServices } from "@/data/services";
-import { nav, site, socials } from "@/data/site";
+import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { ArrowOut } from "@/components/ui/icons";
-import { getContacts } from "@/server/content";
+import { site, socials, type Contacts } from "@/data/site";
+import type { MenuLink } from "@/design/data";
+import type { Dictionary } from "@/i18n";
+import { localePath, type Locale } from "@/i18n/config";
+import { formatPhone, phoneLink } from "@/lib/contact";
 
-const item = "inline-flex min-h-9 items-center gap-1.5 text-mist transition-colors hover:text-white";
+export interface FooterProps {
+  lang: Locale;
+  t: Dictionary["footer"];
+  home: string;
+  menu: MenuLink[];
+  services: { id: string; name: string }[];
+  contacts: Contacts;
+  year: number;
+}
 
-export async function Footer({ lang }: { lang: Locale }) {
-  const t = getDictionary(lang);
-  const services = getServices(lang);
-  const contacts = await getContacts();
+const item = "inline-flex min-h-9 items-center gap-1.5 text-(--quiet) transition-colors hover:text-(--on)";
+
+/** The end of every page. The menu and the services in it come from the sections of the home page. */
+export function Footer({ lang, t, home, menu, services, contacts, year }: FooterProps) {
   return (
-    <footer data-ground="night" className="bg-night pb-8 text-white">
+    <footer data-ground="deep" className="sec foot">
       <div className="wrap">
-        <div className="foot grid grid-cols-2 gap-x-6 gap-y-12 pt-12 md:grid-cols-12 md:pt-16">
-          <div className="col-span-2 md:col-span-12 lg:col-span-5">
-            <Link href={localePath(lang, "/")} aria-label={`${site.name}, ${t.header.home}`} className="inline-block text-[2.25rem]">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-12">
+          <div className="col-span-2 md:col-span-12 lg:col-span-4">
+            <Link href={localePath(lang, "/")} aria-label={`${site.name}, ${home}`} className="inline-block text-[2rem]">
               <Logo />
             </Link>
+            <p className="mt-3 text-(--quiet)">{t.place}</p>
           </div>
-          <nav aria-label={t.footer.company} className="md:col-span-3 lg:col-span-2">
-            <h2 className="font-[600]">{t.footer.company}</h2>
-            <ul className="mt-3">
-              {nav.map((id) => (
-                <li key={id}>
-                  <Link href={localePath(lang, `/#${id}`)} className={item}>
-                    {t.nav[id]}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="md:col-span-3 lg:col-span-2">
-            <h2 className="font-[600]">{t.nav.contact}</h2>
-            <ul className="mt-3">
-              <li>
-                <a href={`mailto:${contacts.email}`} className={item}>
-                  Email
-                </a>
+          <Column title={t.company} className="md:col-span-3 lg:col-span-2">
+            {menu.map((m) => (
+              <li key={m.id}>
+                <Link href={m.href} className={item}>
+                  {m.name}
+                </Link>
               </li>
-              {socials(contacts).map((s) => (
-                <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={item}>
-                    {s.label}
-                    <ArrowOut className="opacity-60" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <nav aria-label={t.services.title} className="col-span-2 md:col-span-6 lg:col-span-3">
-            <h2 className="font-[600]">{t.services.title}</h2>
-            <ul className="mt-3">
+            ))}
+          </Column>
+          {services.length > 0 && (
+            <Column title={t.services} className="max-md:order-last max-md:col-span-2 md:col-span-5 lg:col-span-3">
               {services.map((s) => (
                 <li key={s.id}>
                   <Link href={localePath(lang, `/#${s.id}`)} className={item}>
@@ -61,16 +50,42 @@ export async function Footer({ lang }: { lang: Locale }) {
                   </Link>
                 </li>
               ))}
-            </ul>
-          </nav>
+            </Column>
+          )}
+          <Column title={t.contact} className="md:col-span-4 lg:col-span-3">
+            {contacts.phone && (
+              <li>
+                <a href={phoneLink(contacts.phone)} className={item}>
+                  {formatPhone(contacts.phone)}
+                </a>
+              </li>
+            )}
+            <li>
+              <a href={`mailto:${contacts.email}`} className={item}>
+                Email
+              </a>
+            </li>
+            {socials(contacts).map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target="_blank" rel="noopener noreferrer" className={item}>
+                  {s.label}
+                  <ArrowOut className="opacity-60" />
+                </a>
+              </li>
+            ))}
+          </Column>
         </div>
-        <div className="type-note mt-14 flex flex-wrap justify-between gap-x-8 gap-y-2 text-mist">
-          <p>
-            © {new Date().getFullYear()} {site.name}
-          </p>
-          <p>{t.footer.place}</p>
-        </div>
+        <p className="type-note mt-10 border-t border-(--hair) pt-6 text-(--quiet)">
+          © {year} {site.name}
+        </p>
       </div>
     </footer>
   );
 }
+
+const Column = ({ title, className, children }: { title: string; className: string; children: ReactNode }) => (
+  <div className={className}>
+    <h2 className="font-[640]">{title}</h2>
+    <ul className="mt-2.5">{children}</ul>
+  </div>
+);

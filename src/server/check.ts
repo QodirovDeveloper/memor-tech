@@ -5,6 +5,7 @@ import type { Contacts } from "@/data/site";
 import type { MemberFile } from "@/data/team";
 import type { TestimonialFile } from "@/data/testimonials";
 import { locales, type Locale, type Localized } from "@/i18n/config";
+import { isPhone, readPhone } from "@/lib/contact";
 import { uzbek } from "@/lib/texts";
 
 /**
@@ -12,18 +13,18 @@ import { uzbek } from "@/lib/texts";
  * cleaned and addresses must be real ones.
  */
 export type Errors = Record<string, string>;
-type Tree = Record<string, unknown>;
-type Checked<T> = { value: T; errors: Errors };
+export type Tree = Record<string, unknown>;
+export type Checked<T> = { value: T; errors: Errors };
 
-const tree = (v: unknown): Tree => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Tree) : {});
-const items = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
-const line = (v: unknown, max = 160) => (typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max) : "");
-const word = (lang: Locale, v: unknown, max?: number) => (lang === "uz" ? uzbek(line(v, max)) : line(v, max));
+export const tree = (v: unknown): Tree => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Tree) : {});
+export const items = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
+export const line = (v: unknown, max = 160) => (typeof v === "string" ? v.normalize("NFC").replace(/\s+/g, " ").trim().slice(0, max) : "");
+export const word = (lang: Locale, v: unknown, max?: number) => (lang === "uz" ? uzbek(line(v, max)) : line(v, max));
 const oneOf = <T extends string>(options: readonly T[], v: unknown): T => options.find((o) => o === v) ?? options[0];
 const tags = (v: unknown, max = 24) => [...new Set(items(v, max).map((t) => line(t, 40)))].filter(Boolean);
-const localized = <T>(make: (lang: Locale) => T) => Object.fromEntries(locales.map((l) => [l, make(l)])) as Localized<T>;
+export const localized = <T>(make: (lang: Locale) => T) => Object.fromEntries(locales.map((l) => [l, make(l)])) as Localized<T>;
 /** Left out of the file when it is off */
-const flag = <K extends string>(d: Tree, name: K) => (d[name] === true ? ({ [name]: true } as Record<K, true>) : {});
+export const flag = <K extends string>(d: Tree, name: K) => (d[name] === true ? ({ [name]: true } as Record<K, true>) : {});
 
 const hasText = (v: unknown): boolean => (typeof v === "string" ? v !== "" : Object.values(tree(v)).some(hasText));
 
@@ -36,7 +37,7 @@ function rows<T>(text: Tree, pick: (t: Tree) => unknown, make: (row: unknown, la
 }
 
 /** Only http and https, so nothing else can ever become a link on the site. A bare username becomes a profile. */
-function link(v: unknown, profile?: string) {
+export function link(v: unknown, profile?: string) {
   const typed = line(v, 400);
   if (!typed) return { href: undefined, wrong: false };
   if (profile && /^@?[\w-]+$/.test(typed)) return { href: profile + typed.replace("@", ""), wrong: false };
@@ -49,10 +50,11 @@ function link(v: unknown, profile?: string) {
   return { href: undefined, wrong: true };
 }
 
-const WRONG_LINK = "Havolani tekshiring.";
+export const WRONG_LINK = "Havolani tekshiring.";
 const PICTURE = /^(?:[a-z\d-]+|\/media\/work\/[a-z\d-]+)$/;
 const PORTRAIT = /^\/(?:media\/)?team\/[a-z\d-]+\.webp$/;
 const SLUG = /^[a-z\d-]+$/;
+const COLOR = /^#[\da-f]{6}$/i;
 
 export function checkProject(input: unknown): Checked<Omit<ProjectFile, "slug">> {
   const d = tree(input);
@@ -97,6 +99,7 @@ export function checkProject(input: unknown): Checked<Omit<ProjectFile, "slug">>
       status: oneOf(statuses, d.status),
       industry: oneOf(industries, d.industry),
       links: { ...(live.href && { live: live.href }), ...(code.href && { code: code.href }) },
+      ...(COLOR.test(line(d.color)) && { color: line(d.color).toLowerCase() }),
       ground: oneOf(grounds, d.ground),
       pictures,
       stack: layers.flatMap((layer) => {
@@ -171,9 +174,11 @@ export function checkContacts(input: unknown): Checked<Contacts> {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errors.email = "Emailni tekshiring.";
   const telegram = line(d.telegram, 80).replace(/^(?:https?:\/\/)?t\.me\//i, "").replace(/^@/, "");
   if (telegram && !/^[a-z]\w{3,31}$/i.test(telegram)) errors.telegram = "Telegram nomini tekshiring, masalan: @memortech.";
+  const phone = readPhone(line(d.phone, 40));
+  if (phone && !isPhone(phone)) errors.phone = "Raqamni toʻliq yozing, masalan: +998 90 123 45 67.";
   const github = link(d.github, "https://github.com/");
   const linkedin = link(d.linkedin, "https://www.linkedin.com/in/");
   if (github.wrong) errors.github = WRONG_LINK;
   if (linkedin.wrong) errors.linkedin = WRONG_LINK;
-  return { errors, value: { email, telegram, github: github.href ?? "", linkedin: linkedin.href ?? "" } };
+  return { errors, value: { phone, email, telegram, github: github.href ?? "", linkedin: linkedin.href ?? "" } };
 }

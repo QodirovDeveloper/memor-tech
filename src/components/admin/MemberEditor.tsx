@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveEntry } from "@/app/admin/actions";
-import { PortraitDrawing } from "@/components/team/PortraitDrawing";
+import { NoPortrait } from "@/components/team/NoPortrait";
 import type { MemberFile, MemberText } from "@/data/team";
 import { EditorFrame, Part } from "./EditorFrame";
 import { Tags, Text } from "./fields";
@@ -37,7 +37,7 @@ export function MemberEditor({ id, initial, known }: { id?: string; initial: Mem
       <div className="grid gap-x-12 gap-y-2 md:grid-cols-[15rem_minmax(0,1fr)]">
         <Part title="Portret">
           <div className="max-md:max-w-60">
-            <div className={`portrait ${d.photo ? "" : "draft text-black"}`}>{d.photo ? <Image src={d.photo} alt={d.name} fill sizes="240px" quality={85} /> : <PortraitDrawing />}</div>
+            {d.photo ? <div className="portrait"><Image src={d.photo} alt={d.name} fill sizes="240px" quality={85} /></div> : <NoPortrait />}
             <div className="mt-1 flex flex-wrap gap-x-5">
               <label className="link inline-flex min-h-11 cursor-pointer items-center font-[580] text-leaf focus-within:outline-2 focus-within:outline-(--focus)">
                 <input

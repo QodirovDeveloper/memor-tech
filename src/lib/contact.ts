@@ -1,51 +1,49 @@
-import { projectTypes, type ProjectType } from "@/data/services";
-
-/** What the contact form sends. Checked with the same rules in the browser and on the server. */
+/** What the contact form sends: who to call and where. Checked with the same rules in the browser and on the server. */
 export interface Inquiry {
   name: string;
-  email: string;
-  type: string;
-  message: string;
-  telegram: string;
+  /** With the code of the country: +998901234567 */
+  phone: string;
 }
 
-/** What is wrong with a field: a key of contact.form.errors in src/i18n. */
-export type InquiryError = "name" | "email" | "type" | "message" | "long" | "telegram";
-export type InquiryErrors = Partial<Record<keyof Inquiry, InquiryError>>;
+export type InquiryErrors = Partial<Record<keyof Inquiry, true>>;
 
 /** How far the team is with an inquiry */
 export const inquiryStatuses = ["new", "active", "done"] as const;
 export type InquiryStatus = (typeof inquiryStatuses)[number];
 
-export const limits = { name: 80, email: 160, message: 4000, telegram: 64 } as const;
+export const NAME_LIMIT = 80;
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const TELEGRAM = /^(?:@?[a-z][a-z0-9_]{3,31}|\+?[\d\s()-]{7,20})$/i;
+/** Any way of writing a number. Nine digits without a code are a number in Uzbekistan. */
+export function readPhone(typed: string) {
+  const digits = typed.replace(/\D/g, "");
+  if (!digits || digits === "998") return "";
+  if (digits.length === 9 && !digits.startsWith("998")) return `+998${digits}`;
+  // 8 is what was dialled first in the old days: 8 90 123 45 67 at home, 8 912 345 67 89 in Russia.
+  if (/^8\d{9}$/.test(digits)) return `+998${digits.slice(1)}`;
+  if (/^89\d{9}$/.test(digits)) return `+7${digits.slice(1)}`;
+  return `+${digits}`;
+}
+
+export const isPhone = (p: string) => (p.startsWith("+998") ? /^\+998\d{9}$/ : /^\+[1-9]\d{7,14}$/).test(p);
+
+/** +998901234567 is +998 90 123 45 67. Half a number gets its spaces as well, while it is being typed. */
+export function formatPhone(typed: string) {
+  const digits = typed.replace(/\D/g, "").slice(0, 15);
+  if (!digits) return typed.trim().startsWith("+") ? "+" : "";
+  if (!digits.startsWith("998")) return `+${digits}`;
+  const d = digits.slice(3, 12);
+  return ["+998", d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean).join(" ");
+}
 
 export function readInquiry(data: Record<string, unknown>): Inquiry {
-  const text = (k: string) => (typeof data[k] === "string" ? (data[k] as string).trim() : "");
-  return {
-    name: text("name"),
-    email: text("email"),
-    type: text("type"),
-    message: text("message"),
-    // People paste links, the server wants the username.
-    telegram: text("telegram").replace(/^https?:\/\/(?:www\.)?t\.me\//i, "@"),
-  };
+  const text = (k: string) => (typeof data[k] === "string" ? (data[k] as string).replace(/\s+/g, " ").trim() : "");
+  return { name: text("name").slice(0, NAME_LIMIT), phone: readPhone(text("phone")) };
 }
 
-export function checkInquiry(q: Inquiry): InquiryErrors {
-  const e: InquiryErrors = {};
-  if (q.name.length < 2) e.name = "name";
-  else if (q.name.length > limits.name) e.name = "long";
-  if (!EMAIL.test(q.email) || q.email.length > limits.email) e.email = "email";
-  if (!(projectTypes as readonly string[]).includes(q.type)) e.type = "type";
-  if (q.message.length < 10) e.message = "message";
-  else if (q.message.length > limits.message) e.message = "long";
-  if (q.telegram && !TELEGRAM.test(q.telegram)) e.telegram = "telegram";
-  return e;
+export function checkInquiry({ name, phone }: Inquiry): InquiryErrors {
+  return { ...(name.length < 2 && { name: true }), ...(!isPhone(phone) && { phone: true }) };
 }
 
-/** The message as it arrives in Telegram, and in the email the visitor can send instead. */
-export const inquiryText = (q: Inquiry, types: Record<ProjectType, string>) =>
-  [q.name, q.email, q.telegram, types[q.type as ProjectType], "", q.message].filter((line, i) => line || i === 4).join("\n");
+/** The chat of a number in Telegram: t.me/+998… */
+export const phoneChat = (phone: string) => `https://t.me/${phone.replace(/[^\d+]/g, "")}`;
+export const phoneLink = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;

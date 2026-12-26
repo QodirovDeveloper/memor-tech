@@ -16,7 +16,7 @@ export type Device = "desktop" | "phone";
 
 /**
  * A picture in public/work/<slug>/, without the extension. One uploaded in the admin panel has its whole
- * address instead: /media/work/<name>. Next to each picture lies its drawing, <name>.lines.webp.
+ * address instead: /media/work/<name>.
  */
 export interface Picture<F extends string = string> {
   file: F;
@@ -66,7 +66,9 @@ export interface ProjectFile<F extends string = string> {
   status: Status;
   industry: Industry;
   links: { live?: string; code?: string };
-  /** Behind the screens of the cover */
+  /** Behind the screens of the cover: the colour of the brand, #123f6d. Without one: see colors.ts. */
+  color?: string;
+  /** What stood behind the screens before projects had colours */
   ground: Ground;
   pictures: Picture<F>[];
   stack: { layer: Layer; items: string[] }[];
@@ -84,7 +86,7 @@ export interface Screen {
 }
 
 /** A project in one language, the way the pages use it. */
-export interface Project extends Omit<ProjectFile, "hidden" | "updated" | "ground" | "pictures" | "text">, Omit<ProjectText, "screens"> {
-  cover: { ground: Ground; screens: Screen[] };
+export interface Project extends Omit<ProjectFile, "hidden" | "updated" | "color" | "ground" | "pictures" | "text">, Omit<ProjectText, "screens"> {
+  cover: { color: string; screens: Screen[] };
   gallery: Screen[];
 }

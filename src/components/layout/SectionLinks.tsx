@@ -47,10 +47,9 @@ export function SectionLinks() {
 function goTo(el: HTMLElement, behavior: ScrollBehavior) {
   let focus = el;
   if (el instanceof HTMLDetailsElement) {
-    // Opening a service closes another one above it. Without animation the page has its final height
-    // before it scrolls.
+    // Without animation the page has its final height before it scrolls.
     if (!el.open) {
-      const list = el.parentElement;
+      const list = el.closest<HTMLElement>("ul, ol");
       if (list) list.dataset.instant = "";
       el.open = true;
       requestAnimationFrame(() => requestAnimationFrame(() => delete list?.dataset.instant));

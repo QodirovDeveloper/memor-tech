@@ -3,17 +3,17 @@
 import { useRouter } from "next/navigation";
 import { saveEntry } from "@/app/admin/actions";
 import { Cover } from "@/components/work/Cover";
-import { filters, grounds, industries, layers, statuses, type Ground, type Project, type ProjectFile, type ProjectText } from "@/data/projects/types";
+import { colorOf, palette } from "@/data/projects/colors";
+import { filters, industries, layers, statuses, type Project, type ProjectFile, type ProjectText } from "@/data/projects/types";
 import { projectIn } from "@/data/projects/view";
 import { locales, type Localized } from "@/i18n/config";
 import { uz } from "@/i18n/uz";
 import { EditorFrame, Part } from "./EditorFrame";
-import { Checks, Choice, Rows, Select, Switch, Tags, Text } from "./fields";
+import { Checks, Rows, Select, Switch, Tags, Text } from "./fields";
 import { Pictures } from "./Pictures";
 import { useEditor } from "./useEditor";
 
 const t = uz.project;
-const groundNames: Record<Ground, string> = { night: "Qora", stone: "Kulrang", fog: "Toʻq kulrang", green: "Yashil" };
 
 interface Props {
   id?: string;
@@ -91,20 +91,7 @@ export function ProjectEditor({ id, initial, known }: Props) {
           onChange={(make) => change((p) => ({ ...p, pictures: make(p.pictures) }))}
           onCaption={(file, text) => inLang((w) => ({ screens: { ...w.screens, [file]: text } }))}
         />
-        <Choice
-          label="Muqova foni"
-          value={d.ground}
-          onChange={(ground) => set({ ground })}
-          options={grounds.map((value) => ({
-            value,
-            name: (
-              <span className="flex items-center gap-2.5">
-                <span className={`ground-${value} size-5 rounded-full border border-line`} />
-                {groundNames[value]}
-              </span>
-            ),
-          }))}
-        />
+        <Colors value={colorOf(d)} onChange={(color) => set({ color })} />
       </Part>
 
       <Part title={t.problem}>
@@ -181,10 +168,12 @@ function CardPreview({ slug, card }: { slug: string; card: Project }) {
     <aside aria-label="Saytdagi karta" className="max-xl:hidden">
       <div className="group sticky top-16 pt-9 lg:pt-12">
         <p className="type-note mb-3 text-slate">Saytda shunday koʻrinadi</p>
-        <Cover slug={slug} cover={card.cover} sizes={{ desktop: "560px", phone: "200px" }} className="aspect-[4/5]" />
-        <p className="type-headline mt-5 [overflow-wrap:anywhere]">{card.name || "Nomi"}</p>
-        <p className="mt-1.5 text-slate">{card.category}</p>
-        <p className="type-title mt-3 font-[520]">{card.summary}</p>
+        <div className="overflow-hidden rounded-[14px] text-white" style={{ background: card.cover.color }}>
+          <p className="px-5 pt-5 text-[1.625rem] leading-tight font-[700] tracking-[-0.03em] [overflow-wrap:anywhere]">{card.name || "Nomi"}</p>
+          <p className="mt-1 px-5 text-[0.875rem] font-[640] uppercase opacity-85">{card.category}</p>
+          <Cover slug={slug} cover={card.cover} sizes={{ desktop: "560px", phone: "200px" }} className="mt-2 aspect-[6/5]" />
+        </div>
+        <p className="type-title mt-5 font-[520]">{card.summary}</p>
         <p className="mt-3 text-slate">
           {card.platforms.join(", ")}
           <br />
@@ -192,5 +181,24 @@ function CardPreview({ slug, card }: { slug: string; card: Project }) {
         </p>
       </div>
     </aside>
+  );
+}
+
+/** The colour behind the screens. Names are written over it in white, so it has to be a dark one. */
+function Colors({ value, onChange }: { value: string; onChange: (color: string) => void }) {
+  const own = !palette.includes(value);
+  return (
+    <fieldset className="min-w-0">
+      <legend className="pb-2 font-[560]">Muqova rangi</legend>
+      <div className="flex flex-wrap gap-2">
+        {palette.map((c) => (
+          <button key={c} type="button" aria-label={c} aria-pressed={c === value} onClick={() => onChange(c)} className="swatch" style={{ background: c }} />
+        ))}
+        <label className="swatch" data-on={own || undefined} style={{ background: own ? value : "conic-gradient(#a63457, #8a5a12, #0b7a1e, #123f6d, #5b3a86, #a63457)" }}>
+          <span className="sr-only">Boshqa rang</span>
+          <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="absolute inset-0 size-full cursor-pointer opacity-0" />
+        </label>
+      </div>
+    </fieldset>
   );
 }

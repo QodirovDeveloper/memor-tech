@@ -19,9 +19,8 @@ export function screenPart(width: number, height: number) {
 
 const address = (slug: string, file: string) => (file.startsWith("/") ? file : `/work/${slug}/${file}`);
 
-/** Addresses of a screen and of its drawing */
+/** The address of a screen */
 export const screenSrc = (slug: string, s: Pick<Screen, "file">) => `${address(slug, s.file)}.webp`;
-export const drawingSrc = (slug: string, s: Pick<Screen, "file">) => `${address(slug, s.file)}.lines.webp`;
 
 /** The pictures of a cover: one desktop screen and up to two phones. Two phones stand in front, so they come first. */
 export function coverOf<T extends Picture>(pictures: T[]): T[] {
