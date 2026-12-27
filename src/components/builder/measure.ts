@@ -40,14 +40,16 @@ function unitOf(board: HTMLElement) {
 
 export function gridOf(board: HTMLElement, view: View): Grid {
   const style = board.ownerDocument.defaultView!.getComputedStyle(board);
-  const { left, top, width } = rectOf(board);
+  const { left, top, width, height } = rectOf(board);
   const n = COLUMNS[view];
   const gap = parseFloat(style.columnGap) || 0;
   const from = left + parseFloat(style.paddingLeft);
   const col = (width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - gap * (n - 1)) / n;
   const cols = Array.from({ length: n }, (_, i) => ({ start: from + i * (col + gap), end: from + i * (col + gap) + col }));
-  let y = top + parseFloat(style.paddingTop);
   const tracks = style.display === "grid" ? style.gridTemplateRows.split(" ").map(parseFloat).filter((h) => h >= 0) : [];
+  // On a section as high as the screen the rows stand in the middle.
+  const spare = style.alignContent === "center" ? height - tracks.reduce((sum, h) => sum + h, 0) : 0;
+  let y = top + parseFloat(style.paddingTop) + Math.max(0, spare) / 2;
   const rows = tracks.map((h) => ({ start: y, end: (y += h) }));
   return { cols, rows: rows.length ? rows : [{ start: y, end: y + unitOf(board) }], unit: unitOf(board) };
 }

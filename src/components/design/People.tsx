@@ -15,7 +15,7 @@ export function People({ item: i, look }: { item: ItemOf<"team">; look: Look }) 
       {look.data.team.map((m) => (
         <li key={m.id} className="member" data-part={look.edit ? m.id : undefined}>
           <div data-shape={i.shape} data-photo>
-            <Portrait member={m} note={look.data.t.team.portrait} sizes={`(max-width: 559px) 92vw, (max-width: 1023px) 46vw, ${share}vw`} />
+            <Portrait member={m} note={look.data.t.team.portrait} sizes={`(max-width: 639px) ${i.columns > 1 ? 46 : 92}vw, (max-width: 1023px) 46vw, ${share}vw`} />
           </div>
           <Title className="card-title mt-5">{m.name}</Title>
           <p className="mt-0.5 font-[560] text-(--accent)">{m.role}</p>

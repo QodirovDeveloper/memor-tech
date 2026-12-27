@@ -83,11 +83,10 @@
   font-variant-numeric: lining-nums;
 }
 
+/* The width of the content. On a computer the margins at its sides grow with the window. */
 @utility wrap {
   width: 100%;
-  max-width: 1760px;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4.2vw, 4.5rem);
+  padding-inline: max(1.25rem, min(4.2vw, 3rem), (100% - min(51.6vw + 400px, 1400px)) / 2);
 }
 /* Distance between sections */
 @utility section-y {
